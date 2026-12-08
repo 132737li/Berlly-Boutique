@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Berlly Boutique - Commande</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/icons.css">
+
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <img src="images/logo/logo1.webp" alt="Logo de Berlly Boutique" width="100">
+            <a href="index.html" title="Retour à l'accueil de Berlly Boutique">Berlly Boutique</a>
+        </div>
+    
+        <nav aria-label="Navigation principale">
+            <ul>
+                <li><a href="index.html"><i class="fa-solid fa-house"></i> Accueil</a></li>
+                <li><a href="produits.html"><i class="fa-solid fa-box"></i> Nos produits</a></li>
+                <li><a href="apropos.html"><i class="fa-solid fa-info-circle"></i> Notre histoire</a></li>
+                <li><a href="contact.html"><i class="fa-solid fa-envelope"></i> Nous contacter</a></li>
+                <li>
+                    <a href="panier.html" class="cart-icon-wrap" title="Voir mon panier">
+                        <i class="fa-solid fa-cart-shopping"></i> Mon panier
+                        <span class="cart-count">0</span>
+                    </a>
+                </li>
+    
+                <!-- Liens invités, maintenant dans le menu -->
+                <li id="guest-links" class="guest-links">
+                    <a href="inscription.html"><i class="fa-solid fa-circle-user"></i> Créer un compte</a>
+                    <a href="connexion.html"><i class="fa-solid fa-right-to-bracket"></i> Se connecter</a>
+                </li>
+            </ul>
+        </nav>
+    
+        <!-- Menu utilisateur (affiché si connecté) -->
+        <div class="header-auth" id="header-auth">
+            <div id="user-menu" class="user-menu" hidden>
+                <button id="user-btn" class="user-btn" aria-haspopup="true" aria-expanded="false">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span id="user-label">Profil</span> ▾
+                </button>
+    
+                <ul id="user-dropdown" class="user-dropdown" hidden>
+                    <li><a href="profil.html" id="menu-profile"><i class="fa-solid fa-id-card"></i> Mon profil</a></li>
+                    <li><a href="mes-commandes.html" id="menu-orders"><i class="fa-solid fa-bag-shopping"></i> Mes commandes</a></li>
+                    <li><button id="menu-logout" class="menu-logout"><i class="fa-solid fa-right-from-bracket"></i> Se
+                            déconnecter</button></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+
+    <main>
+
+        <section class="order">
+
+            <h1>Finaliser la commande</h1>
+
+            <div class="order-summary">
+
+                <h2>Récapitulatif de votre commande</h2>
+
+                <div id="order-items">
+                    <!-- Généré automatiquement à partir du panier -->
+                </div>
+
+                <div class="order-total">
+                    <span>Total à payer</span>
+                    <span id="order-total-value">0 FBu</span>
+                </div>
+
+            </div>
+
+            <form onsubmit="return handleOrderSubmit(event)">
+
+                <label for="order-name">
+                    <i class="fa-solid fa-user"></i>
+                    Nom complet
+                </label>
+
+                <input type="text" id="order-name" required placeholder="Entrez votre nom complet">
+
+
+                <label for="order-phone">
+                    <i class="fa-solid fa-phone"></i>
+                    Téléphone
+                </label>
+
+                <input type="tel" id="order-phone" required placeholder="Entrez votre numéro de téléphone: +257 XX XX XX XX">
+
+
+                <label for="order-address">
+                    <i class="fa-solid fa-house"></i>
+                    Adresse habituelle
+                </label>
+
+                <textarea id="order-address" required placeholder="Entrez votre adresse habituelle (ex: 15 Rue de Marie, ville ou quartier, Maison n°04)"></textarea>
+
+
+                <label for="payment-method">
+                    <i class="fa-solid fa-credit-card"></i>
+                    Mode de paiement
+                </label>
+
+                <select id="payment-method" onchange="togglePaymentDetails()">
+
+                    <option value="lumicash">
+                        Lumicash
+                    </option>
+
+                    <option value="ecocash">
+                        Ecocash
+                    </option>
+
+                    <option value="paypal">
+                        PayPal
+                    </option>
+
+                    <option value="cash">
+                        Paiement à la livraison
+                    </option>
+
+                </select>
+
+                <!-- Détails Lumicash -->
+                <div id="details-lumicash" class="payment-details">
+                    <p>
+                        📲 Envoyez le montant total via <strong>Lumicash</strong> au numéro :
+                        <strong>+257 67 52 97 51</strong>
+                    </p>
+                    <p>Une fois le paiement effectué, entrez ci-dessous le code de transaction reçu par SMS :</p>
+                    <label for="ref-lumicash">Code de transaction Lumicash</label>
+                    <input type="text" id="ref-lumicash" data-required="true" placeholder="Ex: LMC123456789">
+                </div>
+
+                <!-- Détails Ecocash -->
+                <div id="details-ecocash" class="payment-details">
+                    <p>
+                        📲 Envoyez le montant total via <strong>Ecocash</strong> au numéro :
+                        <strong>+257 76 67 23 87</strong>
+                        
+                    </p>
+                    <p>Une fois le paiement effectué, entrez ci-dessous le code de transaction reçu par SMS :</p>
+                    <label for="ref-ecocash">Code de transaction Ecocash</label>
+                    <input type="text" id="ref-ecocash" data-required="true" placeholder="Ex: ECO123456789">
+                </div>
+
+                <!-- Détails PayPal -->
+                <div id="details-paypal" class="payment-details">
+                    <p>
+                        💳 Envoyez le montant total via PayPal à l'adresse :
+                        <strong>berllyboutique@gmail.com</strong>
+                    </p>
+                    <p>
+                        Après votre commande, vous recevrez la confirmation et les instructions finales
+                        directement sur WhatsApp.
+                    </p>
+                </div>
+
+                <!-- Détails paiement à la livraison -->
+                <div id="details-cash" class="payment-details">
+                    <p>
+                        💵 Vous payez en espèces directement au livreur, à la réception de votre commande.
+                    </p>
+                </div>
+
+
+                <button type="submit">
+                    Confirmer la commande
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+<footer>
+
+    <div class="footer-content">
+
+        <div class="footer-section">
+
+            <h3>Contactez-nous</h3>
+
+            <p>
+                <i class="fa-solid fa-phone"></i>
+                +257 67 52 97 51
+            </p>
+
+            <p>
+                <i class="fa-solid fa-envelope"></i>
+                berllyboutique@gmail.com
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="social-media">
+
+        <h3>Suivez-nous</h3>
+
+        <div class="social-icons">
+
+            <a href="https://www.instagram.com/lionwin57?igsi=MWI5YzRpeXZkNWUzZw==">
+                <i class="fa-brands fa-instagram"></i>
+            </a>
+
+            <a href="https://www.facebook.com/share/1FTaqohsDk/">
+                <i class="fa-brands fa-facebook-f"></i>
+            </a>
+
+            <a href="https://wa.me/25776672387">
+                <i class="fa-brands fa-whatsapp"></i>
+            </a>
+            <a href="https://t.me/EasterBella">
+                <i class="fa-brands fa-telegram"></i>
+            </a>
+            
+            <a href="https://x.com/IrakozeL2526">
+                <i class="fa-brands fa-x-twitter"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="copyright">
+
+        <p>
+            &copy; 2026 Berlly Boutique.
+            Tous droits réservés.
+        </p>
+
+    </div>
+
+</footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/header.js"></script>
+    <script src="js/cart.js"></script>
+
+</body>
+
+</html>

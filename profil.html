@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon profil - Berlly Boutique</title>
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <h1>Berlly Boutique</h1>
+                <p>Mon profil</p>
+            </div>
+
+            <form id="profile-form">
+                <div class="form-group" style="text-align:center">
+                    <img id="profile-photo-preview" alt="Photo de profil" width="96" height="96" style="border-radius:50%;object-fit:cover;border:3px solid #f3d3de">
+                    <div style="margin-top:8px">
+                        <input type="file" id="profile-photo" accept="image/*">
+                        <button type="button" id="profile-photo-remove" class="generate-btn">Retirer la photo</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="profile-name">Nom complet</label>
+                    <input type="text" id="profile-name" maxlength="80">
+                </div>
+                <div class="form-group">
+                    <label for="profile-username">Nom d'utilisateur (non modifiable)</label>
+                    <input type="text" id="profile-username" disabled>
+                </div>
+                <div class="form-group">
+                    <label for="profile-email">Adresse e-mail (non modifiable)</label>
+                    <input type="email" id="profile-email" disabled>
+                </div>
+                <div class="form-group">
+                    <label for="profile-phone">Téléphone</label>
+                    <input type="tel" id="profile-phone" maxlength="30">
+                </div>
+
+                <button type="submit" class="auth-btn">Enregistrer</button>
+            </form>
+
+            <p class="auth-message" id="profile-message"></p>
+
+            <div class="profile-actions">
+                <a href="mes-commandes.html" class="auth-btn" style="text-align:center;text-decoration:none">Mes commandes</a>
+                <button type="button" id="profile-logout" class="generate-btn">Se déconnecter</button>
+            </div>
+
+            <div class="auth-footer">
+                <p><a href="index.html">← Retour à la boutique</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>
