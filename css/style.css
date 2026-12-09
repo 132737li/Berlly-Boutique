@@ -873,3 +873,12 @@ footer {
         gap: 4px;
     }
 }
+
+.user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+    flex: none;
+}

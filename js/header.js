@@ -65,7 +65,26 @@
     var email = document.getElementById('user-email');
 
     if (label) label.textContent = name.split(' ')[0];
-    if (avatar) avatar.src = user.photo || DEFAULT_AVATAR;
+    // Les pages affichent une icône par défaut : on la remplace par la photo du profil quand il y en a une
+    var userBtn = document.getElementById('user-btn');
+    if (!avatar && userBtn) {
+      avatar = document.createElement('img');
+      avatar.id = 'user-avatar';
+      avatar.className = 'user-avatar';
+      avatar.alt = '';
+      userBtn.insertBefore(avatar, userBtn.firstChild);
+    }
+    var icon = userBtn ? userBtn.querySelector('i') : null;
+    if (avatar) {
+      if (user.photo) {
+        avatar.src = user.photo;
+        avatar.hidden = false;
+        if (icon) icon.hidden = true;
+      } else {
+        avatar.hidden = true;
+        if (icon) icon.hidden = false;
+      }
+    }
     if (fullname) fullname.textContent = name;
     if (email) email.textContent = user.email || '';
   }
