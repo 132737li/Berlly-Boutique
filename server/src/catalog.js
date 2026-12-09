@@ -1,35 +1,53 @@
-// Catalogue officiel de la boutique : SEULE source de vérité pour les prix.
-// Le navigateur n'envoie que l'identifiant et la quantité ; nom, prix et image sont relus ici.
-// Pour changer un prix ou ajouter un produit : modifier ce fichier, puis redéployer l'API
-// (et garder le même prix dans la page HTML : `npm run check-catalog` vérifie la cohérence).
+// Catalogue : les produits vivent dans la base (gérés depuis l'espace admin).
+// Le navigateur n'envoie que identifiant + quantité ; nom et prix sont toujours relus ici.
+const Product = require('./models/Product');
+const { SEED_PRODUCTS } = require('./seed-products');
 
-const PRODUCTS = [
-  { id: "anti-transpirant", name: "Anti-transpirant", price: 10000, image: "images/produits/Anti-transpirant.webp" },
-  { id: "beurre-corporel", name: "Beurre corporel", price: 25000, image: "images/produits/beurre corporel.webp" },
-  { id: "champoing", name: "Champoing", price: 20000, image: "images/produits/champoing.webp" },
-  { id: "creme-hydratante", name: "Crème hydratante", price: 25000, image: "images/produits/creme hydratante.webp" },
-  { id: "fond-de-teint", name: "Fond de teint", price: 20000, image: "images/produits/font de teint.webp" },
-  { id: "gel-nettoyant", name: "Gel nettoyant", price: 20000, image: "images/produits/Gel nettoyant.webp" },
-  { id: "gommage-corporel", name: "Gommage corporel", price: 20000, image: "images/produits/gommage corporel.webp" },
-  { id: "hair-remover", name: "Hair remover", price: 10000, image: "images/produits/Hair remover.webp" },
-  { id: "huile-capillaire", name: "Huile capillaire", price: 30000, image: "images/produits/huile capillaire.webp" },
-  { id: "kit-maquillage", name: "Maquillage", price: 75000, image: "images/produits/maquillage.webp" },
-  { id: "lait-corporel", name: "Lait corporel", price: 25000, image: "images/produits/lait corporel.webp" },
-  { id: "lingette", name: "Lingette", price: 10000, image: "images/produits/Lingette.webp" },
-  { id: "lip-gloss", name: "Lip Gloss", price: 10000, image: "images/produits/Lip gloss.webp" },
-  { id: "mascara", name: "Mascara", price: 25000, image: "images/produits/mascara.webp" },
-  { id: "masque-capillaire", name: "Masque capillaire", price: 25000, image: "images/produits/hair masque.webp" },
-  { id: "parfum-chanel", name: "Chanel", price: 80000, image: "images/produits/chanel.webp" },
-  { id: "parfum-moonlight", name: "Moon Light", price: 50000, image: "images/produits/moonlight.webp" },
-  { id: "parfum-populaire", name: "Parfum", price: 10000, image: "images/produits/Parfum.webp" },
-  { id: "parfum-revelry", name: "Revelry", price: 30000, image: "images/produits/reverly.webp" },
-  { id: "rouge-a-levre", name: "Rouge à lèvres", price: 35000, image: "images/produits/rouge a levre.webp" },
-  { id: "serum-visage", name: "Sérum visage", price: 30000, image: "images/produits/serum facial.webp" },
-].map((p) => Object.freeze(p));
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,59}$/;
 
-const BY_ID = new Map(PRODUCTS.map((p) => [p.id, p]));
+// Retourne le produit en vente correspondant à l'identifiant, ou null
+async function getProduct(id) {
+  if (typeof id !== 'string' || !SLUG_RE.test(id)) return null;
+  const product = await Product.findOne({ slug: id, active: true });
+  return product || null;
+}
 
-module.exports = {
-  PRODUCTS: Object.freeze(PRODUCTS),
-  getProduct: (id) => (typeof id === 'string' ? BY_ID.get(id) || null : null),
-};
+function imageOf(p) {
+  if (p.hasImage) return `/api/products/${p.slug}/image`;
+  return p.image || '';
+}
+
+// Ce qui sort de l'API (jamais d'_id Mongo)
+function serializeProduct(p, { admin = false } = {}) {
+  const version = new Date(p.updatedAt || p.createdAt || 0).getTime();
+  const out = {
+    id: p.slug,
+    name: p.name,
+    price: p.price,
+    category: p.category,
+    featured: !!p.featured,
+    image: p.hasImage ? `${imageOf(p)}?v=${version}` : imageOf(p),
+  };
+  if (admin) out.active = p.active !== false;
+  return out;
+}
+
+// Au tout premier démarrage (base vide) : on y met les produits de départ
+async function seedIfEmpty() {
+  if ((await Product.countDocuments()) > 0) return 0;
+  const base = Date.now();
+  for (let i = 0; i < SEED_PRODUCTS.length; i++) {
+    await Product.create({ ...SEED_PRODUCTS[i], position: base + i });
+  }
+  return SEED_PRODUCTS.length;
+}
+
+function slugify(text) {
+  const base = String(text)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    .slice(0, 50).replace(/-+$/g, '');
+  return base.length >= 2 ? base : 'produit';
+}
+
+module.exports = { getProduct, imageOf, serializeProduct, seedIfEmpty, slugify, SLUG_RE };

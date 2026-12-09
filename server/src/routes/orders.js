@@ -3,7 +3,7 @@ const express = require('express');
 
 const User = require('../models/User');
 const Order = require('../models/Order');
-const { getProduct } = require('../catalog');
+const { getProduct, imageOf } = require('../catalog');
 const { requireUser } = require('../middleware/auth');
 const { orderLimiter } = require('../middleware/limiters');
 const { asyncHandler } = require('../middleware/errors');
@@ -23,27 +23,29 @@ const REF_RE = /^[A-Za-z0-9-]{4,40}$/;
 
 // Le panier reçu ne contient QUE des identifiants et des quantités.
 // Nom, prix et image sont relus dans le catalogue du serveur : un faux prix envoyé est ignoré.
-function normalizeCart(raw) {
+async function normalizeCart(raw) {
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > 50) return { error: 'Panier invalide ou vide.' };
 
   const lines = new Map();
+  const products = new Map();
   for (const entry of raw) {
     if (!entry || typeof entry !== 'object') return { error: 'Panier invalide.' };
 
-    const product = getProduct(entry.id);
-    if (!product) return { error: 'Un produit de votre panier n\'existe plus. Actualisez la page.' };
+    const product = await getProduct(entry.id);
+    if (!product) return { error: 'Un produit de votre panier n\'est plus en vente. Actualisez la page.' };
+    products.set(product.slug, product);
 
     const { quantity } = entry;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return { error: 'Quantité invalide.' };
 
-    const total = (lines.get(product.id) || 0) + quantity;
+    const total = (lines.get(product.slug) || 0) + quantity;
     if (total > 99) return { error: 'Quantité invalide (99 maximum par produit).' };
-    lines.set(product.id, total);
+    lines.set(product.slug, total);
   }
 
   const items = [...lines].map(([id, quantity]) => {
-    const p = getProduct(id);
-    return { productId: p.id, name: p.name, price: p.price, quantity, image: p.image };
+    const p = products.get(id);
+    return { productId: p.slug, name: p.name, price: p.price, quantity, image: imageOf(p) };
   });
   return { items };
 }
@@ -66,7 +68,7 @@ router.post('/', requireUser, orderLimiter, asyncHandler(async (req, res) => {
   }
   if (!PHONE_RE.test(phone)) return res.status(400).json({ message: 'Numéro de téléphone invalide.' });
 
-  const { items, error } = normalizeCart(body.cart);
+  const { items, error } = await normalizeCart(body.cart);
   if (error) return res.status(400).json({ message: error });
 
   const payment = isString(body.payment) ? body.payment.trim() : '';

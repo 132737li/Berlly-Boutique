@@ -1,8 +1,12 @@
-// Vérifie que les prix écrits dans les pages HTML correspondent au catalogue du serveur.
+// Vérifie que les produits « de secours » écrits dans les pages HTML (affichés le temps que l'API réponde)
+// correspondent aux produits de départ. Après des modifications faites depuis l'admin, ils peuvent différer : sans gravité,
+// le serveur utilise toujours les prix de la base.
 // Usage : npm run check-catalog   (depuis le dossier server)
 const fs = require('fs');
 const path = require('path');
-const { PRODUCTS, getProduct } = require('../src/catalog');
+const { SEED_PRODUCTS } = require('../src/seed-products');
+const PRODUCTS = SEED_PRODUCTS.map((p) => ({ ...p, id: p.slug }));
+const getProduct = (id) => PRODUCTS.find((p) => p.id === id) || null;
 
 const siteDir = path.join(__dirname, '..', '..');
 const RE = /(?:addToCart|addProductToCart)\('([^']*)',\s*'([^']*)',\s*(\d+),\s*'([^']*)'/g;

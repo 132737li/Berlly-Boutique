@@ -133,9 +133,22 @@
     },
 
     // Catalogue officiel (prix du serveur)
-    products: async function () {
-      var data = await request('/products', { keepSession: true });
+    // params facultatifs : { category: 'visage', featured: true }
+    products: async function (params) {
+      var query = [];
+      if (params && params.category && params.category !== 'all') query.push('category=' + encodeURIComponent(params.category));
+      if (params && params.featured) query.push('featured=1');
+      var data = await request('/products' + (query.length ? '?' + query.join('&') : ''), { keepSession: true });
       return data.products;
+    },
+
+    // Adresse complète d'une image de produit : chemin du site (images/...) ou image envoyée depuis l'admin (/api/...)
+    imageUrl: function (src) {
+      if (typeof src !== 'string' || !src) return '';
+      if (src.indexOf('/api/') === 0) return API_URL.replace(/\/api$/, '') + src;
+      if (/^images\//.test(src)) return src;
+      if (src.indexOf(API_URL.replace(/\/api$/, '') + '/api/') === 0) return src;
+      return '';
     },
 
     createOrder: async function (order) {
@@ -170,6 +183,26 @@
 
       remove: function (id) {
         return request('/admin/orders/' + encodeURIComponent(id), { method: 'DELETE', admin: true });
+      },
+
+      /* --- Produits --- */
+      products: async function () {
+        var data = await request('/admin/products', { admin: true });
+        return data.products;
+      },
+
+      createProduct: async function (fields) {
+        var data = await request('/admin/products', { method: 'POST', body: fields, admin: true });
+        return data.product;
+      },
+
+      updateProduct: async function (id, fields) {
+        var data = await request('/admin/products/' + encodeURIComponent(id), { method: 'PATCH', body: fields, admin: true });
+        return data.product;
+      },
+
+      deleteProduct: function (id) {
+        return request('/admin/products/' + encodeURIComponent(id), { method: 'DELETE', admin: true });
       },
     },
   };

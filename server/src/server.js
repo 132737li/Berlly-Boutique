@@ -1,12 +1,16 @@
 const mongoose = require('mongoose');
 const config = require('./config');
 const { createApp } = require('./app');
+const { seedIfEmpty } = require('./catalog');
 
 async function start() {
   if (!config.mongoUri) throw new Error('MONGODB_URI manquant (voir .env.example)');
 
   await mongoose.connect(config.mongoUri);
   console.log('MongoDB connecté');
+
+  const seeded = await seedIfEmpty();
+  if (seeded) console.log(`${seeded} produits de départ ajoutés à la base.`);
 
   if (!config.adminUsername || !config.adminPasswordHash) {
     console.warn("⚠ ADMIN_USERNAME / ADMIN_PASSWORD_HASH absents : l'espace administrateur est désactivé.");

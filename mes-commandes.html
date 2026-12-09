@@ -312,7 +312,7 @@ async function renderMyOrders() {
                             <div class="order-product">
 
                                 <img
-                                    src="${esc(item.image)}"
+                                    src="${esc(API.imageUrl(item.image))}"
                                     alt="${esc(item.name)}"
                                 >
 

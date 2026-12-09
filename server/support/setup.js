@@ -31,6 +31,7 @@ function fakeModel({ unique = [], defaults = {} } = {}) {
       this.createdAt = new Date();
     }
     async save() {
+      this.updatedAt = new Date();
       if (!store.includes(this)) store.push(this);
       return this;
     }
@@ -61,6 +62,9 @@ function fakeModel({ unique = [], defaults = {} } = {}) {
       };
       return promise;
     },
+    async countDocuments() {
+      return store.length;
+    },
     async deleteOne(filter) {
       const i = store.findIndex((d) => matches(d, filter));
       if (i >= 0) store.splice(i, 1);
@@ -78,9 +82,17 @@ const User = fakeModel({ unique: ['email', 'username'], defaults: { name: '', ph
 const Order = fakeModel({ unique: ['orderNumber'], defaults: { status: 'En attente', payment: '', transactionRef: '' } });
 Order.STATUSES = ['En attente', 'Confirmée', 'Expédiée', 'Livrée', 'Annulée'];
 
+const Product = fakeModel({ unique: ['slug'], defaults: { featured: false, active: true, image: '', hasImage: false } });
+Product.CATEGORIES = ['visage', 'cheveux', 'corps', 'parfums', 'maquillage', 'autres'];
+const ProductImage = fakeModel({ unique: ['slug'] });
+// Les produits de départ sont déjà en « base » (create s'exécute de façon synchrone dans ce faux modèle)
+require('../src/seed-products').SEED_PRODUCTS.forEach((p, i) => Product.create({ ...p, position: 1000 + i }));
+
 const mails = [];
 stub('models/User.js', User);
 stub('models/Order.js', Order);
+stub('models/Product.js', Product);
+stub('models/ProductImage.js', ProductImage);
 stub('utils/mailer.js', { sendMail: async (mail) => { mails.push(mail); } });
 
-module.exports = { User, Order, mails };
+module.exports = { User, Order, Product, ProductImage, mails };

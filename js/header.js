@@ -80,7 +80,49 @@
     window.location.href = 'connexion.html';
   }
 
+  /* ---------- Menu hamburger (petits écrans ; masqué en CSS sur grand écran) ---------- */
+  function setupBurger() {
+    var header = document.querySelector('header');
+    var nav = header && header.querySelector('nav');
+    if (!header || !nav || header.querySelector('.menu-toggle')) return;
+
+    if (!nav.id) nav.id = 'main-nav';
+
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'menu-toggle';
+    toggle.setAttribute('aria-label', 'Ouvrir le menu');
+    toggle.setAttribute('aria-controls', nav.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<span></span><span></span><span></span>';
+    header.appendChild(toggle);
+
+    function setOpen(open) {
+      header.classList.toggle('menu-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    }
+
+    toggle.addEventListener('click', function (event) {
+      event.stopPropagation();
+      setOpen(!header.classList.contains('menu-open'));
+    });
+    nav.addEventListener('click', function (event) {
+      if (event.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('click', function (event) {
+      if (!header.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') setOpen(false);
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 992) setOpen(false);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    setupBurger();
     render();
 
     // Resynchronise photo/nom avec le serveur ; si la session a expiré, l'API la supprime et l'en-tête repasse en "visiteur"

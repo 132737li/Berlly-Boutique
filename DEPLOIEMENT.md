@@ -36,8 +36,7 @@ npm run check-catalog                                                      # pri
 | `ADMIN_PASSWORD_HASH` | le hash de l'étape 2 |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | ton service d'e-mail (voir plus bas) |
 
-
-1. Une fois déployé, ouvre `https://TON-API.onrender.com/api/health` : tu dois voir `{"status":"ok"}`,
+4. Une fois déployé, ouvre `https://TON-API.onrender.com/api/health` : tu dois voir `{"status":"ok"}`,
    et `https://TON-API.onrender.com/api/products` doit afficher les 21 produits.
 
 Le plan gratuit s'endort après 15 min sans visite : la première requête peut prendre ~30 s.

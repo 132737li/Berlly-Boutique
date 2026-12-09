@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Berlly Boutique - Produits</title>
+
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="../css/icons.css">
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="sidebar">
+
+            <div class="admin-logo">
+                <i class="fa-solid fa-store"></i>
+                <span>Berlly Boutique</span>
+            </div>
+
+            <nav>
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Tableau de bord
+                </a>
+
+                <a href="commandes.html">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Commandes
+                </a>
+
+                <a href="produits.html" class="active">
+                    <i class="fa-solid fa-box"></i>
+                    Produits
+                </a>
+
+                <a href="../index.html">
+                    <i class="fa-solid fa-globe"></i>
+                    Voir le site
+                </a>
+
+                <button id="logout-button" class="logout-button">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Déconnexion
+                </button>
+            </nav>
+
+        </aside>
+
+
+        <main class="admin-main">
+
+            <header class="admin-header">
+                <h1>Produits</h1>
+                <p>Ajoutez, modifiez ou retirez des produits : ils apparaissent automatiquement sur le site.</p>
+            </header>
+
+
+            <!-- FORMULAIRE -->
+
+            <section class="admin-section">
+
+                <div class="section-title">
+                    <h2 id="form-title">Ajouter un produit</h2>
+                </div>
+
+                <form id="product-form" class="product-form" novalidate>
+
+                    <div class="field">
+                        <label for="p-name">Nom du produit</label>
+                        <input type="text" id="p-name" maxlength="120" placeholder="ex : Parfum Rose Noire" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="p-price">Prix (FBu)</label>
+                        <input type="number" id="p-price" min="1" step="1" placeholder="ex : 25000" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="p-category">Catégorie</label>
+                        <select id="p-category" required>
+                            <option value="visage">Visage</option>
+                            <option value="cheveux">Cheveux</option>
+                            <option value="corps">Corps</option>
+                            <option value="parfums">Parfums</option>
+                            <option value="maquillage">Maquillage</option>
+                            <option value="autres">Autres (page « Tous les produits » seulement)</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="p-image">Image du produit</label>
+                        <input type="file" id="p-image" accept="image/jpeg,image/png,image/webp">
+                        <small>Elle est réduite et convertie en WebP automatiquement.</small>
+                    </div>
+
+                    <div class="field preview-field">
+                        <img id="p-preview" alt="Aperçu" hidden>
+                        <button type="button" id="p-remove-image" class="link-button" hidden>Retirer l'image</button>
+                    </div>
+
+                    <div class="field checks">
+                        <label><input type="checkbox" id="p-featured"> Afficher sur la page d'accueil</label>
+                        <label><input type="checkbox" id="p-active" checked> En vente (visible sur le site)</label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="p-submit" class="primary-button">Ajouter le produit</button>
+                        <button type="button" id="p-cancel" class="secondary-button" hidden>Annuler la modification</button>
+                    </div>
+
+                    <p id="form-message" class="form-message" role="status"></p>
+
+                </form>
+
+            </section>
+
+
+            <!-- LISTE -->
+
+            <section class="admin-section">
+
+                <div class="section-title">
+                    <h2>Tous les produits <span id="product-count" class="count"></span></h2>
+
+                    <select id="category-filter">
+                        <option value="all">Toutes les catégories</option>
+                        <option value="visage">Visage</option>
+                        <option value="cheveux">Cheveux</option>
+                        <option value="corps">Corps</option>
+                        <option value="parfums">Parfums</option>
+                        <option value="maquillage">Maquillage</option>
+                        <option value="autres">Autres</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Produit</th>
+                                <th>Catégorie</th>
+                                <th>Prix</th>
+                                <th>Accueil</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table">
+                            <tr><td colspan="7">Chargement...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/mobile.js"></script>
+    <script src="js/produits.js"></script>
+
+</body>
+
+</html>

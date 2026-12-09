@@ -1,7 +1,7 @@
 /* --- Berlly Boutique - Gestion du panier & commande (cart.js corrigé) --- */
 
 const CART_KEY = 'berlly_cart';
-const WHATSAPP_NUMBER = '25776672387'; // numéro WhatsApp de la boutique
+const WHATSAPP_NUMBER = '25767529751'; // numéro WhatsApp de la boutique
 
 /* ---------- Utilitaires panier ---------- */
 
@@ -142,7 +142,7 @@ function renderCartPage() {
   } else {
     container.innerHTML = cart.map(item => `
       <div class="cart-item">
-        <img src="${item.image || 'images/placeholder.webp'}" alt="${escapeHtml(item.name)}">
+        <img src="${escapeHtml(item.image || '')}" alt="${escapeHtml(item.name)}">
         <div class="cart-item-info">
           <h3>${escapeHtml(item.name)}</h3>
           <p class="price">${formatFBu(item.price)}</p>
@@ -380,7 +380,7 @@ async function syncCartWithCatalog() {
     const product = byId.get(id);
     if (!product) return; // produit retiré du catalogue
     const quantity = Math.min(99, (merged.has(id) ? merged.get(id).quantity : 0) + (parseInt(item.quantity, 10) || 1));
-    merged.set(id, { id: id, name: product.name, price: product.price, image: product.image, quantity: quantity });
+    merged.set(id, { id: id, name: product.name, price: product.price, image: API.imageUrl(product.image), quantity: quantity });
   });
 
   const fresh = Array.from(merged.values());
