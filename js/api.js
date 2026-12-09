@@ -8,7 +8,7 @@
 
   /* ⚠ ÉTAPE DE DÉPLOIEMENT : remplace cette adresse par celle de ton API (Render, Railway...)
      En local (localhost / fichier ouvert directement), l'API est supposée sur http://localhost:5000 */
-  var PRODUCTION_API_URL = 'https://VOTRE-API.onrender.com/api';
+  var PRODUCTION_API_URL = 'https://berlly-boutique.onrender.com/api';
 
   var isLocal = ['localhost', '127.0.0.1', ''].indexOf(window.location.hostname) !== -1;
   var API_URL = window.BERLLY_API_URL || (isLocal ? 'http://localhost:5000/api' : PRODUCTION_API_URL);
