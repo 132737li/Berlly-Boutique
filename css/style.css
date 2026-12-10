@@ -374,9 +374,7 @@ form select:hover {
 .promotion {
     color: white;
     text-align: center;
-    background:
-        linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
-        url("../images/produits/maquillage1.webp") center/cover no-repeat;
+    background: linear-gradient(135deg, #a3154b 0%, #e0568a 100%);
     border-radius: 5px;
 }
 
@@ -418,7 +416,7 @@ footer {
 }
 
 .social-media h3 {
-    color: #f48fb1;
+    color: #fff;
     margin-bottom: 20px;
 }
 
@@ -881,4 +879,71 @@ footer {
     object-fit: cover;
     background: #fff;
     flex: none;
+}
+
+
+/* ===== Pages légales ===== */
+.legal {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+    line-height: 1.7;
+}
+
+.legal h1 { color: #a3154b; margin-bottom: 6px; }
+.legal h2 { color: #333; font-size: 20px; margin: 28px 0 8px; }
+.legal p, .legal li { color: #333; }
+.legal ul { padding-left: 22px; margin: 8px 0; }
+.legal a { color: #a3154b; text-decoration: underline; }
+.legal-date { color: #666; font-size: 14px; margin-bottom: 20px; }
+
+/* Liens légaux du pied de page */
+.legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 22px;
+    margin: 18px 0 6px;
+}
+
+.legal-links a,
+.legal-links button {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.legal-links button:hover { transform: none; opacity: 0.85; }
+
+/* ===== Page 404 ===== */
+.not-found {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 60px 20px 80px;
+    text-align: center;
+}
+
+.not-found .not-found-code { font-size: 88px; font-weight: bold; color: #c2185b; line-height: 1; }
+.not-found h1 { margin: 12px 0; }
+.not-found p { color: #444; margin-bottom: 14px; }
+.not-found-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
+.not-found .btn { display: inline-block; text-decoration: none; }
+.not-found .btn-light { background: #fff; color: #a3154b; border: 2px solid #c2185b; }
+
+/* ===== Formulaires : erreurs et champ piège ===== */
+.field-error { display: block; color: #b3261e; font-size: 13px; min-height: 18px; margin-top: 2px; }
+.form-status { margin-top: 10px; font-size: 14px; color: #333; }
+input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #b3261e !important; }
+
+.hp-field {
+    position: absolute !important;
+    left: -9999px !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
 }

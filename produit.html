@@ -5,18 +5,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Berlly Boutique - Produit</title>
+    <title>Crème hydratante visage | Berlly Boutique</title>
+    <meta name="description" content="Crème hydratante pour le visage Berlly Boutique : description, prix en FBu et commande en ligne.">
+    <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/produit.html">
+    <meta name="theme-color" content="#c2185b">
+
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Berlly Boutique">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="Crème hydratante visage | Berlly Boutique">
+    <meta property="og:description" content="Crème hydratante pour le visage Berlly Boutique : description, prix en FBu et commande en ligne.">
+    <meta property="og:url" content="https://132737li.github.io/Berlly-Boutique/produit.html">
+    <meta property="og:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Logo Berlly Boutique, boutique de produits de beauté">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Crème hydratante visage | Berlly Boutique">
+    <meta name="twitter:description" content="Crème hydratante pour le visage Berlly Boutique : description, prix en FBu et commande en ligne.">
+    <meta name="twitter:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/icons.css">
 
+    <link rel="stylesheet" href="css/site.css">
 </head>
 
 <body>
 
     <header>
         <div class="logo">
-            <img src="images/logo/logo1.webp" alt="Logo de Berlly Boutique" width="100">
+            <img src="images/logo/logo1.webp" alt="Logo de Berlly Boutique" width="100" fetchpriority="high">
             <a href="index.html" title="Retour à l'accueil de Berlly Boutique">Berlly Boutique</a>
         </div>
     
@@ -66,7 +89,7 @@
 
             <div class="product-image">
 
-                <img src="images/produits/creme hydratantes.webp" alt="Crème hydratante">
+                <img src="images/produits/creme hydratantes.webp" alt="Crème hydratante" loading="lazy" decoding="async">
 
             </div>
 
@@ -174,7 +197,13 @@
 
     </div>
 
-    <div class="copyright">
+    <div class="legal-links">
+                <a href="confidentialite.html">Politique de confidentialité</a>
+                <a href="conditions.html">Conditions générales</a>
+                <button type="button" data-open-cookies>Gérer les cookies</button>
+            </div>
+
+            <div class="copyright">
 
         <p>
             &copy; 2026 Berlly Boutique.
@@ -189,6 +218,8 @@
     <script src="js/header.js"></script>
     <script src="js/cart.js"></script>
 
+    <script src="js/site.js" defer></script>
+    <script src="js/consent.js" defer></script>
 </body>
 
 </html>

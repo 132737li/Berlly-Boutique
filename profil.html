@@ -3,8 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon profil - Berlly Boutique</title>
+    <title>Mon profil | Berlly Boutique</title>
+    <meta name="description" content="Gérez votre profil Berlly Boutique.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/profil.html">
+    <meta name="theme-color" content="#c2185b">
+
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Berlly Boutique">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="Mon profil | Berlly Boutique">
+    <meta property="og:description" content="Gérez votre profil Berlly Boutique.">
+    <meta property="og:url" content="https://132737li.github.io/Berlly-Boutique/profil.html">
+    <meta property="og:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Logo Berlly Boutique, boutique de produits de beauté">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mon profil | Berlly Boutique">
+    <meta name="twitter:description" content="Gérez votre profil Berlly Boutique.">
+    <meta name="twitter:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
     <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
     <div class="auth-container">
@@ -16,7 +40,7 @@
 
             <form id="profile-form">
                 <div class="form-group" style="text-align:center">
-                    <img id="profile-photo-preview" alt="Photo de profil" width="96" height="96" style="border-radius:50%;object-fit:cover;border:3px solid #f3d3de">
+                    <img id="profile-photo-preview" alt="Photo de profil" width="96" height="96" style="border-radius:50%;object-fit:cover;border:3px solid #f3d3de" loading="lazy" decoding="async">
                     <div style="margin-top:8px">
                         <input type="file" id="profile-photo" accept="image/*">
                         <button type="button" id="profile-photo-remove" class="generate-btn">Retirer la photo</button>
@@ -58,5 +82,7 @@
 
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/site.js" defer></script>
+    <script src="js/consent.js" defer></script>
 </body>
 </html>

@@ -5,9 +5,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Créer un compte - Berlly Boutique</title>
+    <title>Créer un compte | Berlly Boutique</title>
+    <meta name="description" content="Créez votre compte Berlly Boutique pour commander et suivre vos commandes.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/inscription.html">
+    <meta name="theme-color" content="#c2185b">
+
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Berlly Boutique">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="Créer un compte | Berlly Boutique">
+    <meta property="og:description" content="Créez votre compte Berlly Boutique pour commander et suivre vos commandes.">
+    <meta property="og:url" content="https://132737li.github.io/Berlly-Boutique/inscription.html">
+    <meta property="og:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Logo Berlly Boutique, boutique de produits de beauté">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Créer un compte | Berlly Boutique">
+    <meta name="twitter:description" content="Créez votre compte Berlly Boutique pour commander et suivre vos commandes.">
+    <meta name="twitter:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
 
     <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/site.css">
 </head>
 
 <body>
@@ -28,24 +52,24 @@
                 <div class="form-group">
                     <label for="register-name">Nom complet</label>
 
-                    <input type="text" id="register-name" placeholder="Votre nom complet" required>
+                    <input type="text" id="register-name" placeholder="Votre nom complet" autocomplete="name" maxlength="80" required>
                 </div>
 
                 <div class="form-group">
                     <label for="register-username">Nom d'utilisateur</label>
-                    <input type="text" id="register-username" placeholder="ex : marie.k (sert à vous connecter)" minlength="3" maxlength="30" autocomplete="username" required>
+                    <input type="text" id="register-username" placeholder="ex : john_doe (sert à vous connecter)" minlength="5" maxlength="30" autocomplete="username" required>
                 </div>
 
                 <div class="form-group">
                     <label for="register-email">Adresse e-mail</label>
 
-                    <input type="email" id="register-email" placeholder="exemple@email.com" required>
+                    <input type="email" id="register-email" placeholder="exemple@email.com" autocomplete="email" maxlength="120" required>
                 </div>
 
                 <div class="form-group">
                     <label for="register-phone">Téléphone</label>
 
-                    <input type="tel" id="register-phone" placeholder="Votre numéro de téléphone" required>
+                    <input type="tel" id="register-phone" placeholder="Votre numéro de téléphone" autocomplete="tel" inputmode="tel" maxlength="30" required>
                 </div>
 
                 <div class="form-group">
@@ -56,7 +80,7 @@
 
                     <div class="password-box">
 
-                        <input type="password" id="register-password" placeholder="Créer un mot de passe" required>
+                        <input type="password" id="register-password" placeholder="Créer un mot de passe" autocomplete="new-password" minlength="8" maxlength="128" required>
 
                         <button type="button" class="show-password" onclick="togglePassword('register-password', this)">
                             👁
@@ -86,7 +110,7 @@
 
                     <div class="password-box">
 
-                        <input type="password" id="register-confirm" placeholder="Confirmer le mot de passe" required>
+                        <input type="password" id="register-confirm" placeholder="Confirmer le mot de passe" autocomplete="new-password" minlength="8" maxlength="128" required>
 
                         <button type="button" class="show-password" onclick="togglePassword('register-confirm', this)">
                             👁
@@ -96,11 +120,16 @@
 
                 </div>
 
+                <div class="hp-field" aria-hidden="true">
+                    <label for="register-website">Ne pas remplir ce champ</label>
+                    <input type="text" id="register-website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
                 <label class="terms">
 
                     <input type="checkbox" id="register-terms" required>
 
-                    J'accepte les conditions d'utilisation.
+                    J'accepte les <a href="conditions.html" target="_blank" rel="noopener">conditions générales</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.
 
                 </label>
 
@@ -132,6 +161,8 @@
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
 
+    <script src="js/site.js" defer></script>
+    <script src="js/consent.js" defer></script>
 </body>
 
 </html>

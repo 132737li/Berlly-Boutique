@@ -11,7 +11,18 @@ function createApp() {
   app.set('trust proxy', 1); // derrière le proxy de Render : IP réelle pour la limitation de débit
   app.disable('x-powered-by');
 
-  app.use(helmet());
+  // HTTPS obligatoire en production : tout accès en http:// est redirigé (sauf le test de santé de l'hébergeur)
+  if (config.isProd) {
+    app.use((req, res, next) => {
+      if (req.secure || req.path === '/api/health') return next();
+      if (req.method === 'GET' || req.method === 'HEAD') return res.redirect(308, `https://${req.headers.host}${req.originalUrl}`);
+      return res.status(403).json({ message: 'Connexion sécurisée (HTTPS) obligatoire.' });
+    });
+  }
+
+  app.use(helmet({
+    hsts: { maxAge: 31536000, includeSubDomains: true }, // le navigateur n'essaiera plus jamais le http:// pendant 1 an
+  }));
   app.use(
     cors({
       origin(origin, callback) {

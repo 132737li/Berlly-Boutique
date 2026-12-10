@@ -1,0 +1,70 @@
+/* Éléments communs à TOUTES les pages (même celles qui n'utilisent pas style.css) : bandeau cookies et bouton WhatsApp */
+
+/* ===== Bandeau cookies ===== */
+.cookie-banner {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2000;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    background: #2b2b2b;
+    color: #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cookie-banner p { flex: 1 1 320px; }
+.cookie-banner a { color: #ffb3cf; text-decoration: underline; }
+.cookie-actions { display: flex; gap: 10px; }
+
+.cookie-actions button {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.cookie-accept { background: #c2185b; color: #fff; border: 2px solid #c2185b; }
+.cookie-refuse { background: transparent; color: #fff; border: 2px solid #fff; }
+
+/* ===== Bouton flottant WhatsApp ===== */
+.whatsapp-cta {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 18px;
+    background: #0b7d6e;
+    color: #fff;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 15px;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    transition: transform 0.15s ease;
+}
+
+.whatsapp-cta:hover { transform: translateY(-3px); }
+.whatsapp-cta i { width: 1.4em; height: 1.4em; }
+
+body.consent-open .whatsapp-cta { display: none; }
+
+@media (max-width: 520px) {
+    .whatsapp-cta span { display: none; }
+    .whatsapp-cta { padding: 14px; }
+}
+

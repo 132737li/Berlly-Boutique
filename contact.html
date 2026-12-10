@@ -5,18 +5,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Berlly Boutique - Contact</title>
+    <title>Contact | Berlly Boutique</title>
+    <meta name="description" content="Contactez Berlly Boutique par téléphone, WhatsApp ou e-mail, ou envoyez-nous un message. Nous répondons rapidement.">
+    <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/contact.html">
+    <meta name="theme-color" content="#c2185b">
+
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Berlly Boutique">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="Contact | Berlly Boutique">
+    <meta property="og:description" content="Contactez Berlly Boutique par téléphone, WhatsApp ou e-mail, ou envoyez-nous un message. Nous répondons rapidement.">
+    <meta property="og:url" content="https://132737li.github.io/Berlly-Boutique/contact.html">
+    <meta property="og:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Logo Berlly Boutique, boutique de produits de beauté">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Contact | Berlly Boutique">
+    <meta name="twitter:description" content="Contactez Berlly Boutique par téléphone, WhatsApp ou e-mail, ou envoyez-nous un message. Nous répondons rapidement.">
+    <meta name="twitter:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/icons.css">
 
+    <link rel="stylesheet" href="css/site.css">
 </head>
 
 <body>
 
     <header>
         <div class="logo">
-            <img src="images/logo/logo1.webp" alt="Logo de Berlly Boutique" width="100">
+            <img src="images/logo/logo1.webp" alt="Logo de Berlly Boutique" width="100" fetchpriority="high">
             <a href="index.html" title="Retour à l'accueil de Berlly Boutique">Berlly Boutique</a>
         </div>
     
@@ -66,52 +89,59 @@
 
             <h1>Contactez-nous</h1>
 
-            <form>
+            <form id="contact-form" novalidate>
 
-                <label for="name">
+                <label for="contact-name">
                     <i class="fa-solid fa-user"></i>
                     Nom complet
                 </label>
+                <input type="text" id="contact-name" name="name" autocomplete="name" maxlength="80" required
+                    aria-describedby="contact-name-error" placeholder="Entrez votre nom et prénom">
+                <span class="field-error" id="contact-name-error" role="alert"></span>
 
-                <input type="text" required placeholder="Entrez votre nom et prénom">
-
-                <label for="tel">
+                <label for="contact-phone">
                     <i class="fa-solid fa-phone"></i>
                     Téléphone
                 </label>
+                <input type="tel" id="contact-phone" name="phone" autocomplete="tel" inputmode="tel" maxlength="20" required
+                    aria-describedby="contact-phone-error" placeholder="+257 XX XX XX XX">
+                <span class="field-error" id="contact-phone-error" role="alert"></span>
 
-                <input type="number" min="0"  required placeholder="Entrez votre numéro de telephone: +257 XX XX XX XX">
-
-
-                <label for="email">
+                <label for="contact-email">
                     <i class="fa-solid fa-envelope"></i>
-                    Email
+                    E-mail
                 </label>
+                <input type="email" id="contact-email" name="email" autocomplete="email" maxlength="120" required
+                    aria-describedby="contact-email-error" placeholder="exemple@email.com">
+                <span class="field-error" id="contact-email-error" role="alert"></span>
 
-                <input type="email" required placeholder="Entrez votre email">
-
-                <label for="adresse">
+                <label for="contact-address">
                     <i class="fa-solid fa-house"></i>
                     Adresse actuelle
                 </label>
+                <input type="text" id="contact-address" name="address" autocomplete="street-address" maxlength="200" required
+                    aria-describedby="contact-address-error" placeholder="Quartier, commune, ville">
+                <span class="field-error" id="contact-address-error" role="alert"></span>
 
-                <input type="text"  required placeholder="Entrez votre adresse actuelle">
-
-
-                <label for="message">
+                <label for="contact-message">
                     <i class="fa-solid fa-message"></i>
                     Message
-                    
                 </label>
+                <textarea id="contact-message" name="message" rows="6" maxlength="1000" required
+                    aria-describedby="contact-message-error" placeholder="Écrivez votre message ici"></textarea>
+                <span class="field-error" id="contact-message-error" role="alert"></span>
 
-                <textarea rows="6" required>
-                
-                </textarea>
-
+                <!-- Champ piège anti-spam : invisible pour les humains, les robots le remplissent -->
+                <div class="hp-field" aria-hidden="true">
+                    <label for="contact-website">Ne pas remplir ce champ</label>
+                    <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off">
+                </div>
 
                 <button type="submit">
-                    Envoyer
+                    Envoyer par WhatsApp
                 </button>
+
+                <p class="form-status" id="contact-status" role="status"></p>
 
             </form>
 
@@ -178,7 +208,13 @@
     
         </div>
     
-        <div class="copyright">
+        <div class="legal-links">
+                <a href="confidentialite.html">Politique de confidentialité</a>
+                <a href="conditions.html">Conditions générales</a>
+                <button type="button" data-open-cookies>Gérer les cookies</button>
+            </div>
+
+            <div class="copyright">
     
             <p>
                 &copy; 2026 Berlly Boutique.
@@ -193,6 +229,9 @@
     <script src="js/header.js"></script>
     <script src="js/cart.js"></script>
 
+    <script src="js/contact.js" defer></script>
+    <script src="js/site.js" defer></script>
+    <script src="js/consent.js" defer></script>
 </body>
 
 </html>

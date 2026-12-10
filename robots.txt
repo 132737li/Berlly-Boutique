@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://132737li.github.io/Berlly-Boutique/sitemap.xml

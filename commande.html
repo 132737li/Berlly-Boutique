@@ -5,18 +5,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Berlly Boutique - Commande</title>
+    <title>Finaliser ma commande | Berlly Boutique</title>
+    <meta name="description" content="Finalisez votre commande Berlly Boutique : livraison et mode de paiement.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/commande.html">
+    <meta name="theme-color" content="#c2185b">
+
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Berlly Boutique">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="Finaliser ma commande | Berlly Boutique">
+    <meta property="og:description" content="Finalisez votre commande Berlly Boutique : livraison et mode de paiement.">
+    <meta property="og:url" content="https://132737li.github.io/Berlly-Boutique/commande.html">
+    <meta property="og:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Logo Berlly Boutique, boutique de produits de beauté">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Finaliser ma commande | Berlly Boutique">
+    <meta name="twitter:description" content="Finalisez votre commande Berlly Boutique : livraison et mode de paiement.">
+    <meta name="twitter:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/icons.css">
 
+    <link rel="stylesheet" href="css/site.css">
 </head>
 
 <body>
 
     <header>
         <div class="logo">
-            <img src="images/logo/logo1.webp" alt="Logo de Berlly Boutique" width="100">
+            <img src="images/logo/logo1.webp" alt="Logo de Berlly Boutique" width="100" fetchpriority="high">
             <a href="index.html" title="Retour à l'accueil de Berlly Boutique">Berlly Boutique</a>
         </div>
     
@@ -88,7 +112,7 @@
                     Nom complet
                 </label>
 
-                <input type="text" id="order-name" required placeholder="Entrez votre nom complet">
+                <input type="text" id="order-name" autocomplete="name" maxlength="80" required placeholder="Entrez votre nom complet">
 
 
                 <label for="order-phone">
@@ -96,7 +120,7 @@
                     Téléphone
                 </label>
 
-                <input type="tel" id="order-phone" required placeholder="Entrez votre numéro de téléphone: +257 XX XX XX XX">
+                <input type="tel" id="order-phone" autocomplete="tel" inputmode="tel" maxlength="30" required placeholder="Entrez votre numéro de téléphone: +257 XX XX XX XX">
 
 
                 <label for="order-address">
@@ -104,7 +128,7 @@
                     Adresse habituelle
                 </label>
 
-                <textarea id="order-address" required placeholder="Entrez votre adresse habituelle (ex: 15 Rue de Marie, ville ou quartier, Maison n°04)"></textarea>
+                <textarea id="order-address" autocomplete="street-address" maxlength="300" required placeholder="Entrez votre adresse habituelle (ex: 15 Rue de Marie, ville ou quartier, Maison n°04)"></textarea>
 
 
                 <label for="payment-method">
@@ -140,7 +164,7 @@
                     </p>
                     <p>Une fois le paiement effectué, entrez ci-dessous le code de transaction reçu par SMS :</p>
                     <label for="ref-lumicash">Code de transaction Lumicash</label>
-                    <input type="text" id="ref-lumicash" data-required="true" placeholder="Ex: LMC123456789">
+                    <input type="text" id="ref-lumicash" data-required="true" maxlength="40" autocomplete="off" placeholder="Ex: LMC123456789">
                 </div>
 
                 <!-- Détails Ecocash -->
@@ -152,7 +176,7 @@
                     </p>
                     <p>Une fois le paiement effectué, entrez ci-dessous le code de transaction reçu par SMS :</p>
                     <label for="ref-ecocash">Code de transaction Ecocash</label>
-                    <input type="text" id="ref-ecocash" data-required="true" placeholder="Ex: ECO123456789">
+                    <input type="text" id="ref-ecocash" data-required="true" maxlength="40" autocomplete="off" placeholder="Ex: ECO123456789">
                 </div>
 
                 <!-- Détails PayPal -->
@@ -244,7 +268,13 @@
 
     </div>
 
-    <div class="copyright">
+    <div class="legal-links">
+                <a href="confidentialite.html">Politique de confidentialité</a>
+                <a href="conditions.html">Conditions générales</a>
+                <button type="button" data-open-cookies>Gérer les cookies</button>
+            </div>
+
+            <div class="copyright">
 
         <p>
             &copy; 2026 Berlly Boutique.
@@ -259,6 +289,8 @@
     <script src="js/header.js"></script>
     <script src="js/cart.js"></script>
 
+    <script src="js/site.js" defer></script>
+    <script src="js/consent.js" defer></script>
 </body>
 
 </html>

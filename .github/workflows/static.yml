@@ -36,7 +36,7 @@ jobs:
       - name: Préparer le site (uniquement les fichiers publics, jamais le dossier server/)
         run: |
           mkdir _site
-          cp *.html _site/
+          cp *.html *.ico *.png *.xml *.txt _site/
           cp -r css js images gestion-9b8c2c56c6e4 _site/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

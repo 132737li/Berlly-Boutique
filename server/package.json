@@ -1,6 +1,6 @@
 {
   "name": "berlly-boutique-api",
-  "version": "1.0.0",
+  "version": "12.2026.10",
   "description": "API de Berlly Boutique (comptes, profils, commandes, administration)",
   "private": true,
   "main": "src/server.js",

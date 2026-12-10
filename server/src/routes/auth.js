@@ -24,7 +24,10 @@ const sessionFor = (user) => ({
 
 /* ---------- Inscription ---------- */
 router.post('/register', authLimiter, asyncHandler(async (req, res) => {
-  const { name, username, email, phone, password } = req.body || {};
+  const { name, username, email, phone, password, website } = req.body || {};
+
+  // Champ piège anti-spam : invisible pour les humains, les robots le remplissent
+  if (website) return res.status(400).json({ message: 'Inscription refusée.' });
 
   if (!validUsername(username)) {
     return res.status(400).json({ message: "Nom d'utilisateur invalide : 3 à 30 caractères (lettres, chiffres, point, tiret ou underscore)." });

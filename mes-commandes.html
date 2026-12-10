@@ -8,10 +8,34 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>Mes commandes - Berlly Boutique</title>
+    <title>Mes commandes | Berlly Boutique</title>
+    <meta name="description" content="Suivez l&#x27;historique de vos commandes Berlly Boutique.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/mes-commandes.html">
+    <meta name="theme-color" content="#c2185b">
+
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Berlly Boutique">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="Mes commandes | Berlly Boutique">
+    <meta property="og:description" content="Suivez l&#x27;historique de vos commandes Berlly Boutique.">
+    <meta property="og:url" content="https://132737li.github.io/Berlly-Boutique/mes-commandes.html">
+    <meta property="og:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Logo Berlly Boutique, boutique de produits de beauté">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mes commandes | Berlly Boutique">
+    <meta name="twitter:description" content="Suivez l&#x27;historique de vos commandes Berlly Boutique.">
+    <meta name="twitter:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
 
     <link rel="stylesheet" href="css/auth.css">
     <link rel="stylesheet" href="css/orders.css">
+    <link rel="stylesheet" href="css/site.css">
 </head>
 
 <body class="orders-page">
@@ -313,8 +337,7 @@ async function renderMyOrders() {
 
                                 <img
                                     src="${esc(API.imageUrl(item.image))}"
-                                    alt="${esc(item.name)}"
-                                >
+                                    alt="${esc(item.name)}" loading="lazy" decoding="async">
 
                                 <div>
 
@@ -560,5 +583,7 @@ document.addEventListener(
 
 </script>
 
+    <script src="js/site.js" defer></script>
+    <script src="js/consent.js" defer></script>
 </body>
 </html>

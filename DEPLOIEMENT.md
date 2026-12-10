@@ -57,3 +57,12 @@ ou un compte Gmail avec « mot de passe d'application » conviennent.
 4. Ajouter un produit, commander (paiement à la livraison), vérifier WhatsApp.
 5. « Mes commandes » : la commande apparaît.
 6. `/gestion-9b8c2c56c6e4/` (adresse secrète de l'admin, à garder pour toi) : se connecter, changer le statut ; le client le voit.
+
+## 7. Réglages à faire une seule fois (hors du code)
+- **HTTPS** : GitHub → *Settings → Pages* → cocher **Enforce HTTPS**. Sur Render, le HTTPS est automatique (l'API redirige déjà http → https).
+- **Mesure d'audience** : ouvrir `js/consent.js`, renseigner `GOATCOUNTER_CODE` (compte gratuit sur goatcounter.com, sans cookie)
+  ou `GA_MEASUREMENT_ID` (Google Analytics 4). Tant que c'est vide, rien n'est mesuré.
+- **Google** : dans Google Search Console, ajouter le site puis envoyer `https://132737li.github.io/Berlly-Boutique/sitemap.xml`.
+- **Nom de domaine personnalisé** : si vous en achetez un, remplacer `https://132737li.github.io/Berlly-Boutique/` par la nouvelle adresse
+  dans `404.html`, `sitemap.xml`, `robots.txt` et les balises `canonical` / `og:` de chaque page (rechercher-remplacer dans tout le projet).
+- **Textes légaux** : relire `confidentialite.html` et `conditions.html` (livraison, remboursements...) et les adapter à vos pratiques réelles.

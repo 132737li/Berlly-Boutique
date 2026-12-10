@@ -76,6 +76,7 @@ async function handleRegister(event) {
     email: $('register-email').value.trim().toLowerCase(),
     phone: $('register-phone').value.trim(),
     password: $('register-password').value,
+    website: $('register-website') ? $('register-website').value : '', // champ piège anti-spam : doit rester vide
   };
 
   if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(fields.username)) {
