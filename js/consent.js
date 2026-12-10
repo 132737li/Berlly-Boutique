@@ -9,7 +9,7 @@
 (function () {
   'use strict';
 
-  var GOATCOUNTER_CODE = '';
+  var GOATCOUNTER_CODE = 'berlly-boutique';
   var GA_MEASUREMENT_ID = '';
 
   var KEY = 'berlly_consent';

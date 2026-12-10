@@ -144,15 +144,12 @@ router.post('/forgot-password', authLimiter, asyncHandler(async (req, res) => {
     await user.save();
 
     const link = `${config.clientUrl}/nouveau-mot-de-passe.html?token=${token}`;
-    try {
-      await sendMail({
-        to: user.email,
-        subject: 'Réinitialisation de votre mot de passe - Berlly Boutique',
-        text: `Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable 30 minutes) :\n${link}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.`,
-      });
-    } catch (err) {
-      console.error("Envoi de l'e-mail de réinitialisation impossible :", err.message);
-    }
+    // Envoi en arrière-plan : la réponse est aussi rapide que le compte existe ou non (rien à deviner par le temps de réponse)
+    sendMail({
+      to: user.email,
+      subject: 'Réinitialisation de votre mot de passe - Berlly Boutique',
+      text: `Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable 30 minutes) :\n${link}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.`,
+    }).catch((err) => console.error("Envoi de l'e-mail de réinitialisation impossible :", err.message));
   }
 
   // Même réponse que le compte existe ou non (ne révèle pas quels e-mails sont inscrits)

@@ -32,11 +32,15 @@ module.exports = {
   rateLimitMax: Number(env.RATE_LIMIT_MAX) || 20,
   orderRateLimitMax: Number(env.ORDER_RATE_LIMIT_MAX) || 10,
   bcryptRounds: Number(env.BCRYPT_ROUNDS) || 12,
+  // Resend (recommandé en ligne) : clé API commençant par re_
+  resendApiKey: env.RESEND_API_KEY || '',
+  // Brevo : clé API commençant par xkeysib- (brevo.com > SMTP et API > Clés API)
+  brevoApiKey: env.BREVO_API_KEY || '',
+  mailFrom: env.MAIL_FROM || (env.RESEND_API_KEY ? 'Berlly Boutique <onboarding@resend.dev>' : 'Berlly Boutique <berllyboutique@gmail.com>'),
   smtp: {
     host: env.SMTP_HOST || '',
     port: Number(env.SMTP_PORT) || 587,
     user: env.SMTP_USER || '',
     pass: env.SMTP_PASS || '',
-    from: env.MAIL_FROM || 'Berlly Boutique <lirakoze602@gmail.com>',
   },
 };

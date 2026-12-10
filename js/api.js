@@ -60,8 +60,8 @@
       });
     } catch (e) {
       var offline = new Error(isLocal
-          ? "Impossible de joindre le serveur."
-          : 'Vérifiez votre connexion et réessayez.');
+          ? "Serveur local injoignable : lancez « npm run dev » dans le dossier server (adresse attendue : " + API_URL + "), et vérifiez que l'adresse de ce site figure dans CLIENT_ORIGINS du fichier .env."
+          : 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.');
       offline.status = 0;
       throw offline;
     }

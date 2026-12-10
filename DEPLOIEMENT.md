@@ -46,9 +46,21 @@ Le plan gratuit s'endort après 15 min sans visite : la première requête peut 
 2. GitHub → *Settings → Pages* → Source : **GitHub Actions**.
 3. Pousse sur la branche `main` : le site se met à jour tout seul.
 
-## 5. E-mails du « mot de passe oublié »
-Sans SMTP, aucun e-mail ne part (le lien reste dans les journaux Render). Brevo (300 e-mails/jour, gratuit)
-ou un compte Gmail avec « mot de passe d'application » conviennent.
+## 5. E-mails du « mot de passe oublié » (Resend)
+L'offre gratuite de Render bloque le SMTP : on utilise l'API web de Resend (https, port 443).
+1. https://resend.com/api-keys → créer une clé API (commence par `re_`).
+2. Render → *Environment* : ajouter `RESEND_API_KEY` (la clé) et `MAIL_FROM` (voir ci-dessous), puis redéployer.
+3. **Domaine** : tant que vous n'avez pas vérifié un domaine dans Resend (*Domains → Add Domain*, puis ajouter les enregistrements DNS demandés),
+   Resend n'envoie qu'à **votre propre adresse** (celle du compte Resend), avec `MAIL_FROM="Berlly Boutique <onboarding@resend.dev>"`.
+   Avec un domaine vérifié (ex : `berlly-boutique.bi`), mettre `MAIL_FROM="Berlly Boutique <no-reply@berlly-boutique.bi>"` : tous vos clients reçoivent leurs e-mails.
+4. Test : « Mot de passe oublié » avec l'e-mail de votre compte Resend. En cas d'échec, l'erreur exacte est dans les *Logs* de Render.
+
+### Variante sans domaine : Brevo (gratuit, 300 e-mails par jour)
+1. Créer un compte sur brevo.com, puis *Expéditeurs, domaines et IP dédiées → Expéditeurs → Ajouter* : saisir `berllyboutique@gmail.com`,
+   puis cliquer sur le lien reçu dans cette boîte Gmail pour valider.
+2. *SMTP et API → Clés API → Générer* : copier la clé (commence par `xkeysib-`).
+3. Render → *Environment* : `BREVO_API_KEY` = la clé, et `MAIL_FROM` = `Berlly Boutique <berllyboutique@gmail.com>` (exactement l'adresse validée). Ne pas définir `RESEND_API_KEY`.
+4. Les e-mails peuvent arriver dans les courriers indésirables au début : demander aux clients de vérifier leurs spams.
 
 ## 6. Test final (dans cet ordre)
 1. Créer un compte, se déconnecter, se reconnecter.
