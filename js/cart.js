@@ -1,7 +1,20 @@
-/* --- Berlly Boutique - Gestion du panier & commande (cart.js corrigé) --- */
+/* --- Berlly Boutique - Gestion du panier & commande --- */
 
 const CART_KEY = 'berlly_cart';
 const WHATSAPP_NUMBER = '25767529751'; // numéro WhatsApp de la boutique
+
+/* Emojis écrits en codes Unicode : ils s'affichent correctement quel que soit l'encodage du fichier */
+const EMOJI = {
+  bag: '\u{1F6CD}\uFE0F',  // 🛍️
+  user: '\u{1F464}',       // 👤
+  phone: '\u{1F4DE}',      // 📞
+  home: '\u{1F3E0}',       // 🏠
+  box: '\u{1F4E6}',        // 📦
+  money: '\u{1F4B0}',      // 💰
+  card: '\u{1F4B3}',       // 💳
+  tag: '\u{1F516}',        // 🔖
+  check: '\u2714'          // ✔
+};
 
 /* ---------- Utilitaires panier ---------- */
 
@@ -43,7 +56,7 @@ function addToCart(id, name, price, image, quantity = 1) {
   }
 
   saveCart(cart);
-  showToast(`${name} ajouté au panier ✔`);
+  showToast(`${name} ajouté au panier ${EMOJI.check}`);
 }
 
 function removeFromCart(id) {
@@ -149,7 +162,7 @@ function renderCartPage() {
         </div>
 
         <div class="cart-item-qty">
-          <button type="button" onclick="updateQuantity('${item.id}', ${item.quantity - 1})">−</button>
+          <button type="button" onclick="updateQuantity('${item.id}', ${item.quantity - 1})">&minus;</button>
           <span>${item.quantity}</span>
           <button type="button" onclick="updateQuantity('${item.id}', ${item.quantity + 1})">+</button>
         </div>
@@ -216,7 +229,7 @@ function renderOrderSummary() {
   } else {
     container.innerHTML = cart.map(item => `
       <div class="order-item">
-        <span>${escapeHtml(item.name)} × ${item.quantity}</span>
+        <span>${escapeHtml(item.name)} &times; ${item.quantity}</span>
         <span>${formatFBu(item.price * item.quantity)}</span>
       </div>
     `).join('');
@@ -241,6 +254,34 @@ function togglePaymentDetails() {
     target.style.display = 'block';
     target.querySelectorAll('input[data-required="true"]').forEach(inp => inp.required = true);
   }
+}
+
+/* ---------- Message WhatsApp ---------- */
+
+function buildWhatsAppMessage(order) {
+  const lines = [];
+
+  lines.push(`${EMOJI.bag} *Nouvelle commande ${order.id} - Berlly Boutique*`);
+  lines.push('');
+  lines.push(`${EMOJI.user} Nom : ${order.name}`);
+  lines.push(`${EMOJI.phone} Téléphone : ${order.phone}`);
+  lines.push(`${EMOJI.home} Adresse : ${order.address}`);
+  lines.push('');
+  lines.push(`${EMOJI.box} *Produits commandés :*`);
+
+  order.cart.forEach(item => {
+    lines.push(`- ${item.name} x${item.quantity} = ${formatFBu(item.price * item.quantity)}`);
+  });
+
+  lines.push('');
+  lines.push(`${EMOJI.money} *Total : ${formatFBu(order.total)}*`);
+  lines.push(`${EMOJI.card} Paiement : ${order.payment}`);
+
+  if (order.transactionRef) {
+    lines.push(`${EMOJI.tag} Référence de transaction : ${order.transactionRef}`);
+  }
+
+  return lines.join('\n');
 }
 
 /* ---------- Validation et envoi de la commande ---------- */
@@ -314,17 +355,7 @@ async function handleOrderSubmit(event) {
   }
 
   // Message WhatsApp construit avec les données confirmées par le serveur (prix officiels)
-  let message = '🛍️ *Nouvelle commande ' + savedOrder.id + ' - Berlly Boutique*\n\n';
-  message += `👤 Nom : ${savedOrder.name}\n`;
-  message += `📞 Téléphone : ${savedOrder.phone}\n`;
-  message += `🏠 Adresse : ${savedOrder.address}\n\n`;
-  message += '📦 *Produits commandés :*\n';
-  savedOrder.cart.forEach(item => {
-    message += `- ${item.name} x${item.quantity} = ${formatFBu(item.price * item.quantity)}\n`;
-  });
-  message += `\n💰 *Total : ${formatFBu(savedOrder.total)}*\n`;
-  message += `💳 Paiement : ${savedOrder.payment}\n`;
-  if (savedOrder.transactionRef) message += `🔖 Référence de transaction : ${savedOrder.transactionRef}\n`;
+  const message = buildWhatsAppMessage(savedOrder);
 
   clearCart();
 
