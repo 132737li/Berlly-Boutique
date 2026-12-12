@@ -1,12 +1,12 @@
 /* =====================================================
    Berlly Boutique - Service worker (application installable + mode hors connexion)
    - Pages : réseau d'abord ; si pas de réseau, version gardée en mémoire, sinon page « hors connexion »
-   - CSS/JS : réseau d'abord (3 s max) pour toujours avoir la dernière version ; sinon mémoire
+   - CSS/JS : réseau d'abord (4 s max) pour toujours avoir la dernière version ; sinon mémoire
    - Images : mémoire d'abord, mise à jour en arrière-plan
    - JAMAIS mis en mémoire : l'API (autre domaine), la mesure d'audience, l'espace admin, tout ce qui n'est pas un GET
    Pour forcer la mise à jour chez tous les visiteurs : changer VERSION.
    ===================================================== */
-const VERSION = 'berlly-v1';
+const VERSION = 'berlly-v2';
 const SHELL = [
   'offline.html',
   'css/style.css', 'css/site.css', 'css/icons.css', 'css/auth.css',
@@ -80,7 +80,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (/\.(css|js)$/.test(url.pathname)) {
-    event.respondWith(networkFirst(request, 3000));
+    event.respondWith(networkFirst(request, 4000));
     return;
   }
 
