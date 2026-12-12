@@ -59,7 +59,8 @@
     link.id = 'admin-btn';
     link.className = 'admin-btn';
     link.href = path;
-    link.textContent = 'Espace Admin';
+    link.setAttribute('aria-label', 'Espace Admin');
+    link.innerHTML = '<i class="fa-solid fa-chart-line" aria-hidden="true"></i><span class="admin-btn-label">Espace Admin</span>';
     headerAuth.insertBefore(link, headerAuth.firstChild);
   }
 
