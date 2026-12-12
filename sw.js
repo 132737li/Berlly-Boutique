@@ -6,7 +6,7 @@
    - JAMAIS mis en mémoire : l'API (autre domaine), la mesure d'audience, l'espace admin, tout ce qui n'est pas un GET
    Pour forcer la mise à jour chez tous les visiteurs : changer VERSION.
    ===================================================== */
-const VERSION = 'berlly-v2';
+const VERSION = 'berlly-v3';
 const SHELL = [
   'offline.html',
   'css/style.css', 'css/site.css', 'css/icons.css', 'css/auth.css',
