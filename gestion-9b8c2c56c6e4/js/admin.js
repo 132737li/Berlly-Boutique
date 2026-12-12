@@ -24,8 +24,7 @@ async function refreshOrders() {
     try {
         ordersData = await API.admin.orders();
     } catch (err) {
-        if (err.status === 401) {
-            API.admin.logout();
+        if (err.status === 401 || err.status === 403) {
             window.location.href = "index.html";
             return false;
         }
@@ -90,30 +89,31 @@ function checkAdminAccess() {
 
 function setupLogin() {
 
-    const form =
-        document.getElementById("admin-login-form");
+    const box = document.getElementById("admin-entry");
 
-    if (!form) return;
+    if (!box) return;
 
+    // Administrateur déjà connecté : direction le tableau de bord
+    if (API.admin.isLoggedIn()) {
+        window.location.href = "dashboard.html";
+        return;
+    }
 
-    form.addEventListener("submit", async function(event) {
+    const message = document.getElementById("entry-message");
+    const link = document.getElementById("entry-link");
 
-        event.preventDefault();
-
-        const username = document.getElementById("admin-username").value.trim();
-        const password = document.getElementById("admin-password").value;
-        const error = document.getElementById("login-error");
-
-        error.textContent = "";
-
-        try {
-            await API.admin.login(username, password);
-            window.location.href = "dashboard.html";
-        } catch (err) {
-            error.textContent = err.message;
-        }
-
-    });
+    if (API.isLoggedIn()) {
+        message.textContent = "Le compte actuellement connecté n'a pas accès à l'espace administrateur.";
+        link.textContent = "Se connecter avec un autre compte";
+        link.addEventListener("click", (event) => {
+            event.preventDefault();
+            API.logout();
+            window.location.href = "../connexion.html";
+        });
+    } else {
+        message.textContent = "Connectez-vous avec votre compte administrateur pour continuer.";
+        link.textContent = "Se connecter";
+    }
 
 }
 

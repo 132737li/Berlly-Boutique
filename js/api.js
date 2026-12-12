@@ -15,7 +15,6 @@
 
   var TOKEN_KEY = 'berlly_token';
   var USER_KEY = 'berlly_current_user'; // copie du profil (sans mot de passe) pour l'affichage
-  var ADMIN_TOKEN_KEY = 'berlly_admin_token'; // sessionStorage : disparaît à la fermeture de l'onglet
 
   // Anciennes versions du site : les comptes (avec mots de passe en clair) étaient dans le navigateur
   try { localStorage.removeItem('berlly_users'); } catch (e) { /* ignoré */ }
@@ -45,8 +44,8 @@
 
   async function request(path, options) {
     options = options || {};
-    var admin = options.admin === true;
-    var token = admin ? read(sessionStorage, ADMIN_TOKEN_KEY) : read(localStorage, TOKEN_KEY);
+    // Un seul compte et une seule session : l'administrateur est un utilisateur dont le rôle est « admin » (vérifié par le serveur)
+    var token = read(localStorage, TOKEN_KEY);
 
     var headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
@@ -71,12 +70,11 @@
 
     if (!response.ok) {
       // Session expirée : on la nettoie (sauf pour une connexion, où 401 = mauvais mot de passe)
-      if (response.status === 401 && token && !options.keepSession) {
-        if (admin) remove(sessionStorage, ADMIN_TOKEN_KEY);
-        else clearSession();
-      }
+      var suspended = response.status === 403 && data && data.code === 'ACCOUNT_SUSPENDED';
+      if ((response.status === 401 || suspended) && token && !options.keepSession) clearSession();
       var error = new Error((data && data.message) || 'Une erreur est survenue. Réessayez.');
       error.status = response.status;
+      error.code = (data && data.code) || '';
       throw error;
     }
 
@@ -124,6 +122,17 @@
       return data.user;
     },
 
+    // Vérification de l'e-mail : code à 6 chiffres reçu par e-mail
+    verifyEmail: async function (code) {
+      var data = await request('/auth/verify-email', { method: 'POST', body: { code: code } });
+      write(localStorage, USER_KEY, JSON.stringify(data.user));
+      return data.user;
+    },
+
+    resendVerification: function () {
+      return request('/auth/resend-verification', { method: 'POST' });
+    },
+
     forgotPassword: function (email) {
       return request('/auth/forgot-password', { method: 'POST', body: { email: email }, keepSession: true });
     },
@@ -162,47 +171,62 @@
     },
 
     admin: {
-      isLoggedIn: function () { return !!read(sessionStorage, ADMIN_TOKEN_KEY); },
-
-      login: async function (username, password) {
-        var data = await request('/admin/login', { method: 'POST', body: { username: username, password: password }, admin: true, keepSession: true });
-        write(sessionStorage, ADMIN_TOKEN_KEY, data.token);
+      // Administrateur = utilisateur connecté dont le rôle est « admin » (le serveur revérifie à chaque requête)
+      isLoggedIn: function () {
+        var user = API.getUser();
+        return !!user && user.role === 'admin';
       },
 
-      logout: function () { remove(sessionStorage, ADMIN_TOKEN_KEY); },
+      logout: function () { clearSession(); },
 
       orders: async function () {
-        var data = await request('/admin/orders', { admin: true });
+        var data = await request('/admin/orders');
         return data.orders;
       },
 
       setStatus: async function (id, status) {
-        var data = await request('/admin/orders/' + encodeURIComponent(id) + '/status', { method: 'PATCH', body: { status: status }, admin: true });
+        var data = await request('/admin/orders/' + encodeURIComponent(id) + '/status', { method: 'PATCH', body: { status: status } });
         return data.order;
       },
 
       remove: function (id) {
-        return request('/admin/orders/' + encodeURIComponent(id), { method: 'DELETE', admin: true });
+        return request('/admin/orders/' + encodeURIComponent(id), { method: 'DELETE' });
       },
 
       /* --- Produits --- */
       products: async function () {
-        var data = await request('/admin/products', { admin: true });
+        var data = await request('/admin/products');
         return data.products;
       },
 
       createProduct: async function (fields) {
-        var data = await request('/admin/products', { method: 'POST', body: fields, admin: true });
+        var data = await request('/admin/products', { method: 'POST', body: fields });
         return data.product;
       },
 
       updateProduct: async function (id, fields) {
-        var data = await request('/admin/products/' + encodeURIComponent(id), { method: 'PATCH', body: fields, admin: true });
+        var data = await request('/admin/products/' + encodeURIComponent(id), { method: 'PATCH', body: fields });
         return data.product;
       },
 
       deleteProduct: function (id) {
-        return request('/admin/products/' + encodeURIComponent(id), { method: 'DELETE', admin: true });
+        return request('/admin/products/' + encodeURIComponent(id), { method: 'DELETE' });
+      },
+
+      /* --- Utilisateurs --- */
+      users: async function () {
+        var data = await request('/admin/users');
+        return data.users;
+      },
+
+      // fields : { status: 'active' | 'suspended' } ou { emailVerified: true }
+      updateUser: async function (id, fields) {
+        var data = await request('/admin/users/' + encodeURIComponent(id), { method: 'PATCH', body: fields });
+        return data.user;
+      },
+
+      deleteUser: function (id) {
+        return request('/admin/users/' + encodeURIComponent(id), { method: 'DELETE' });
       },
     },
   };

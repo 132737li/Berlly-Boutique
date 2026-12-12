@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification de l'e-mail | Berlly Boutique</title>
+    <meta name="description" content="Confirmez votre adresse e-mail avec le code reçu pour activer toutes les fonctions de votre compte Berlly Boutique.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/verification.html">
+    <meta name="theme-color" content="#c2185b">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Berlly">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <h1>Berlly Boutique</h1>
+                <p>Vérification de votre e-mail</p>
+            </div>
+
+            <h2>Saisissez votre code</h2>
+            <p>Nous avons envoyé un code à 6 chiffres à <strong id="verify-email-label">votre adresse e-mail</strong>.
+                Il est valable 15 minutes. Pensez à regarder dans vos courriers indésirables.</p>
+
+            <form id="verify-form" novalidate>
+                <div class="form-group">
+                    <label for="verify-code">Code de vérification</label>
+                    <input type="text" id="verify-code" inputmode="numeric" pattern="[0-9]*" maxlength="7"
+                        autocomplete="one-time-code" placeholder="123456" required style="letter-spacing:6px;font-size:22px;text-align:center">
+                </div>
+                <button type="submit" class="auth-btn">Valider</button>
+            </form>
+
+            <p class="auth-message" id="verify-message" role="status"></p>
+
+            <div class="auth-footer">
+                <p><button type="button" id="verify-resend" class="generate-btn" disabled>Renvoyer le code</button></p>
+                <p><a href="index.html">Continuer sans vérifier (commande impossible)</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/site.js" defer></script>
+    <script src="js/consent.js" defer></script>
+</body>
+</html>

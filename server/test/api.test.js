@@ -1,8 +1,8 @@
-const { test, describe } = require('node:test');
+const { test, describe, before } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 
-const { User, Order, mails } = require('../support/setup');
+const { User, Order, mails, seedAdmin } = require('../support/setup');
 const { createApp } = require('../src/app');
 
 const app = createApp();
@@ -12,8 +12,13 @@ let refCounter = 0;
 const newRef = () => `TX${++refCounter}AB`;
 const unameOf = (email) => (typeof email === 'string' ? email.split('@')[0].toLowerCase().replace(/[^a-z0-9._-]/g, '') + 'x' : 'abc');
 
+before(seedAdmin);
+
+// Inscrit un client ; par défaut son e-mail est marqué vérifié (comme s'il avait saisi son code) pour ne pas bloquer les autres tests
 async function signup(email, extra = {}) {
-  const res = await request(app).post('/api/auth/register').send({ name: 'Léon Corazón', username: unameOf(email), email, phone: '+257 79 00 00 00', password: 'MotDePasse-123', ...extra });
+  const { verified = true, ...fields } = extra;
+  const res = await request(app).post('/api/auth/register').send({ name: 'Léon Corazón', username: unameOf(email), email, phone: '+257 79 00 00 00', password: 'MotDePasse-123', ...fields });
+  if (verified && res.status === 201) User.store.find((u) => u.email === String(email).toLowerCase()).emailVerified = true;
   return res;
 }
 const bearer = (token) => ({ Authorization: `Bearer ${token}` });
@@ -315,24 +320,32 @@ describe('Commandes', () => {
 describe('Administration', () => {
   let admin, userToken, orderId;
 
-  test('connexion admin : refus puis succès', async () => {
-    assert.equal((await request(app).post('/api/admin/login').send({ username: 'patron', password: 'mauvais' })).status, 401);
-    assert.equal((await request(app).post('/api/admin/login').send({ username: 'autre', password: 'MotDePasseAdmin-2026' })).status, 401);
-    assert.equal((await request(app).post('/api/admin/login').send({ username: { $ne: '' }, password: { $ne: '' } })).status, 400);
-    const ok = await request(app).post('/api/admin/login').send({ username: 'patron', password: 'MotDePasseAdmin-2026' });
+  test('connexion admin : refus puis succès (même formulaire que les clients)', async () => {
+    assert.equal((await request(app).post('/api/auth/login').send({ username: 'patron', password: 'mauvais' })).status, 401);
+    const ok = await request(app).post('/api/auth/login').send({ username: 'patron', password: 'MotDePasseAdmin-2026' });
     assert.equal(ok.status, 200);
+    assert.equal(ok.body.user.role, 'admin');
+    assert.equal(ok.body.user.name, 'Berlly Boss');
+    assert.equal(ok.body.user.adminPath, 'gestion-9b8c2c56c6e4/index.html');
     admin = ok.body.token;
     userToken = (await request(app).post('/api/auth/login').send({ username: 'leonx', password: 'NouveauMotDePasse-1' })).body.token;
   });
 
-  test("un client (même connecté) n'a aucun accès admin", async () => {
+  test("un client (même connecté) n'a aucun accès admin, et ne voit pas l'adresse de l'espace admin", async () => {
     assert.equal((await request(app).get('/api/admin/orders')).status, 401);
-    assert.equal((await request(app).get('/api/admin/orders').set(bearer(userToken))).status, 401);
+    assert.equal((await request(app).get('/api/admin/orders').set(bearer(userToken))).status, 403);
+    assert.equal((await request(app).get('/api/admin/users').set(bearer(userToken))).status, 403);
+    const me = await request(app).get('/api/auth/me').set(bearer(userToken));
+    assert.equal(me.body.user.role, 'user');
+    assert.equal(me.body.user.adminPath, undefined);
   });
 
-  test("le jeton admin n'ouvre pas les routes client", async () => {
-    assert.equal((await request(app).get('/api/auth/me').set(bearer(admin))).status, 401);
-    assert.equal((await request(app).get('/api/orders/mine').set(bearer(admin))).status, 401);
+  test("retirer le rôle admin en base coupe l'accès immédiatement (le jeton ne suffit pas)", async () => {
+    const boss = User.store.find((u) => u.username === 'patron');
+    boss.role = 'user';
+    assert.equal((await request(app).get('/api/admin/orders').set(bearer(admin))).status, 403);
+    boss.role = 'admin';
+    assert.equal((await request(app).get('/api/admin/orders').set(bearer(admin))).status, 200);
   });
 
   test('liste des commandes de tous les clients + filtre', async () => {
@@ -361,7 +374,7 @@ describe('Administration', () => {
   });
 
   test('suppression', async () => {
-    assert.equal((await request(app).delete(`/api/admin/orders/${orderId}`).set(bearer(userToken))).status, 401);
+    assert.equal((await request(app).delete(`/api/admin/orders/${orderId}`).set(bearer(userToken))).status, 403);
     assert.equal((await request(app).delete(`/api/admin/orders/${orderId}`).set(bearer(admin))).status, 200);
     assert.equal((await request(app).delete(`/api/admin/orders/${orderId}`).set(bearer(admin))).status, 404);
     assert.equal(Order.store.some((o) => o.orderNumber === orderId), false);

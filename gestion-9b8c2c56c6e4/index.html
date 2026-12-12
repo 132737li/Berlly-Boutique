@@ -26,34 +26,13 @@
             Espace administrateur
         </p>
 
-        <form id="admin-login-form">
+        <div id="admin-entry">
+            <p id="entry-message" class="login-subtitle" role="status">Vérification de votre session…</p>
 
-            <div class="input-group">
-                <label for="admin-username">
-                    <i class="fa-solid fa-user"></i>
-                    Nom d'utilisateur
-                </label>
-
-                <input type="text" id="admin-username" placeholder="Nom d'utilisateur" required>
-            </div>
-
-            <div class="input-group">
-                <label for="admin-password">
-                    <i class="fa-solid fa-lock"></i>
-                    Mot de passe
-                </label>
-
-                <input type="password" id="admin-password" placeholder="Mot de passe" required>
-            </div>
-
-            <button type="submit" class="login-button">
-                <i class="fa-solid fa-right-to-bracket"></i>
+            <a id="entry-link" href="../connexion.html" class="login-button" style="display:flex;justify-content:center;text-decoration:none">
                 Se connecter
-            </button>
-
-            <p id="login-error" class="login-error"></p>
-
-        </form>
+            </a>
+        </div>
 
         <a href="../index.html" class="back-site">
             <i class="fa-solid fa-arrow-left"></i>

@@ -68,3 +68,33 @@ body.consent-open .whatsapp-cta { display: none; }
     .whatsapp-cta { padding: 14px; }
 }
 
+
+
+/* ===== Bouton « Espace Admin » (visible seulement pour l'administrateur) ===== */
+.admin-btn {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 10px;
+    padding: 9px 16px;
+    background: #111;
+    color: #fff;
+    border-radius: 22px;
+    font-weight: bold;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+.admin-btn:hover { background: #333; }
+
+/* ===== Rappel « vérifiez votre e-mail » ===== */
+.verify-banner {
+    padding: 10px 16px;
+    background: #fff3cd;
+    color: #5c4400;
+    text-align: center;
+    font-size: 14px;
+}
+
+.verify-banner a { color: #7a1840; font-weight: bold; text-decoration: underline; }

@@ -89,8 +89,8 @@ async function handleRegister(event) {
   setMessage(msg, 'Création du compte…', true);
   try {
     await API.register(fields);
-    setMessage(msg, 'Compte créé avec succès ! Redirection…', true);
-    setTimeout(() => { window.location.href = 'index.html'; }, 900);
+    setMessage(msg, 'Compte créé ! Un code de vérification vient d\'être envoyé à votre e-mail…', true);
+    setTimeout(() => { window.location.href = 'verification.html'; }, 900);
   } catch (err) {
     setMessage(msg, err.message);
     setBusy(form, false);
@@ -110,9 +110,11 @@ async function handleLogin(event) {
   setBusy(form, true);
   setMessage(msg, 'Connexion…', true);
   try {
-    await API.login(username, password);
+    const user = await API.login(username, password);
     setMessage(msg, 'Connexion réussie !', true);
-    setTimeout(() => { window.location.href = 'index.html'; }, 600);
+    // E-mail pas encore vérifié : on propose directement la saisie du code
+    const next = user.emailVerified === false ? 'verification.html' : 'index.html';
+    setTimeout(() => { window.location.href = next; }, 600);
   } catch (err) {
     setMessage(msg, err.message);
     setBusy(form, false);
@@ -173,6 +175,13 @@ function fillProfile(user) {
   $('profile-email').value = user.email || '';
   $('profile-phone').value = user.phone || '';
   $('profile-photo-preview').src = user.photo || DEFAULT_AVATAR;
+
+  const verify = $('profile-verify');
+  if (verify) {
+    verify.innerHTML = user.emailVerified === false
+      ? '<span style="color:#b3261e">⚠ E-mail non vérifié.</span> <a href="verification.html">Saisir mon code</a>'
+      : '<span style="color:#1e7e34">✓ E-mail vérifié</span>';
+  }
 }
 
 async function loadProfile() {
@@ -226,6 +235,70 @@ async function handleProfileUpdate(event) {
   setBusy(event.target, false);
 }
 
+
+/* ---------- Vérification de l'e-mail ---------- */
+function maskEmail(email) {
+  const [local, domain] = String(email || '').split('@');
+  if (!domain) return '';
+  return local.slice(0, 2) + '***@' + domain;
+}
+
+let resendTimer = null;
+function startResendCountdown(seconds) {
+  const button = $('verify-resend');
+  if (!button) return;
+  clearInterval(resendTimer);
+  let left = seconds;
+  const tick = () => {
+    button.disabled = left > 0;
+    button.textContent = left > 0 ? `Renvoyer le code (${left} s)` : 'Renvoyer le code';
+    left -= 1;
+    if (left < -1) clearInterval(resendTimer);
+  };
+  tick();
+  resendTimer = setInterval(tick, 1000);
+}
+
+async function loadVerification() {
+  if (!API.isLoggedIn()) { window.location.href = 'connexion.html'; return; }
+  let user = API.getUser();
+  try { user = await API.refreshUser(); } catch (err) { if (err.status === 401 || err.status === 403) { window.location.href = 'connexion.html'; return; } }
+  if (user && user.emailVerified !== false) { window.location.href = 'index.html'; return; }
+  if ($('verify-email-label') && user) $('verify-email-label').textContent = maskEmail(user.email);
+  startResendCountdown(60);
+}
+
+async function handleVerify(event) {
+  event.preventDefault();
+  const msg = $('verify-message');
+  const code = $('verify-code').value.replace(/\s/g, '');
+  if (!/^\d{6}$/.test(code)) return setMessage(msg, 'Saisissez le code à 6 chiffres.');
+
+  setBusy(event.target, true);
+  try {
+    await API.verifyEmail(code);
+    setMessage(msg, 'Adresse e-mail vérifiée ! Redirection…', true);
+    setTimeout(() => { window.location.href = 'index.html'; }, 900);
+  } catch (err) {
+    setMessage(msg, err.message);
+    setBusy(event.target, false);
+  }
+}
+
+async function handleResend() {
+  const msg = $('verify-message');
+  const button = $('verify-resend');
+  button.disabled = true;
+  try {
+    const data = await API.resendVerification();
+    setMessage(msg, data.message, true);
+    startResendCountdown(60);
+  } catch (err) {
+    setMessage(msg, err.message);
+    startResendCountdown(err.status === 429 ? 30 : 5);
+  }
+}
+
 function logout() {
   API.logout();
   window.location.href = 'connexion.html';
@@ -239,6 +312,9 @@ document.addEventListener('DOMContentLoaded', () => {
   bind('login-form', 'submit', handleLogin);
   bind('forgot-form', 'submit', handleForgotPassword);
   bind('reset-form', 'submit', handleResetPassword);
+  bind('verify-form', 'submit', handleVerify);
+  bind('verify-resend', 'click', handleResend);
+  if ($('verify-form')) loadVerification();
   bind('register-password', 'input', (e) => checkPasswordStrength(e.target));
   bind('reset-password', 'input', (e) => checkPasswordStrength(e.target));
 

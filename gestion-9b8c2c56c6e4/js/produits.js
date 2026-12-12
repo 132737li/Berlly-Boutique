@@ -39,8 +39,7 @@ function imageSrc(path) {
 }
 
 function handleError(err) {
-    if (err.status === 401) {
-        API.admin.logout();
+    if (err.status === 401 || err.status === 403) {
         window.location.href = "index.html";
         return;
     }

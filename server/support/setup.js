@@ -5,6 +5,8 @@ process.env.BCRYPT_ROUNDS = '4';
 process.env.CLIENT_ORIGINS = 'https://boutique.example';
 process.env.CLIENT_URL = 'https://boutique.example/site';
 process.env.ADMIN_USERNAME = 'patron';
+process.env.ADMIN_EMAIL = 'boss@test.com';
+process.env.ADMIN_NAME = 'Berlly Boss';
 process.env.RATE_LIMIT_MAX = process.env.RATE_LIMIT_MAX || '1000';
 process.env.ORDER_RATE_LIMIT_MAX = process.env.ORDER_RATE_LIMIT_MAX || '1000';
 process.env.ADMIN_PASSWORD_HASH = require('bcryptjs').hashSync('MotDePasseAdmin-2026', 4);
@@ -78,7 +80,7 @@ function stub(file, exports) {
   require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };
 }
 
-const User = fakeModel({ unique: ['email', 'username'], defaults: { name: '', phone: '', photo: '', resetTokenHash: '' } });
+const User = fakeModel({ unique: ['email', 'username'], defaults: { name: '', phone: '', photo: '', resetTokenHash: '', role: 'user', status: 'active', verifyAttempts: 0 } });
 const Order = fakeModel({ unique: ['orderNumber'], defaults: { status: 'En attente', payment: '', transactionRef: '' } });
 Order.STATUSES = ['En attente', 'Confirmée', 'Expédiée', 'Livrée', 'Annulée'];
 
@@ -95,4 +97,8 @@ stub('models/Product.js', Product);
 stub('models/ProductImage.js', ProductImage);
 stub('utils/mailer.js', { sendMail: async (mail) => { mails.push(mail); } });
 
-module.exports = { User, Order, Product, ProductImage, mails };
+// Crée le compte administrateur à partir des variables d'environnement, comme au démarrage du vrai serveur
+const quiet = { log() {}, warn() {}, error() {} };
+const seedAdmin = () => require('../src/adminAccount').ensureAdminAccount(quiet);
+
+module.exports = { User, Order, Product, ProductImage, mails, seedAdmin };

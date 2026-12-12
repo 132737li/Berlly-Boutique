@@ -860,3 +860,14 @@ td {
         padding: 28px 20px;
     }
 }
+
+.orders-tools input[type="search"],
+.orders-tools input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fff;
+}

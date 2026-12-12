@@ -43,6 +43,45 @@
     btn.setAttribute('aria-expanded', 'false');
   }
 
+
+  // Bouton « Espace Admin » : visible uniquement pour le compte administrateur.
+  // L'adresse vient du serveur (elle n'est écrite dans aucun fichier public) ; on refuse tout ce qui ressemble à une URL externe.
+  function renderAdminButton(user) {
+    var headerAuth = document.getElementById('header-auth');
+    var old = document.getElementById('admin-btn');
+    if (old) old.remove();
+    if (!headerAuth || !user || user.role !== 'admin') return;
+
+    var path = String(user.adminPath || '');
+    if (!/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/.test(path) || path.indexOf('..') !== -1) return;
+
+    var link = document.createElement('a');
+    link.id = 'admin-btn';
+    link.className = 'admin-btn';
+    link.href = path;
+    link.textContent = 'Espace Admin';
+    headerAuth.insertBefore(link, headerAuth.firstChild);
+  }
+
+  // Rappel discret tant que l'e-mail n'est pas vérifié (la commande est impossible sans)
+  function renderVerifyBanner(user) {
+    var old = document.getElementById('verify-banner');
+    var onVerifyPage = /verification\.html$/.test(location.pathname);
+    if (!user || user.emailVerified !== false || onVerifyPage) {
+      if (old) old.remove();
+      return;
+    }
+    if (old) return;
+
+    var header = document.querySelector('header');
+    if (!header) return;
+    var banner = document.createElement('div');
+    banner.id = 'verify-banner';
+    banner.className = 'verify-banner';
+    banner.innerHTML = 'Confirmez votre adresse e-mail pour pouvoir commander. <a href="verification.html">Saisir mon code</a>';
+    header.insertAdjacentElement('afterend', banner);
+  }
+
   function render() {
     var guestLinks = document.getElementById('guest-links');
     var headerAuth = document.getElementById('header-auth');
@@ -52,6 +91,9 @@
     if (guestLinks) guestLinks.hidden = !!user;
     if (headerAuth) headerAuth.hidden = !user;
     if (userMenu) userMenu.hidden = !user;
+
+    renderAdminButton(user);
+    renderVerifyBanner(user);
 
     if (!user) {
       closeDropdown();

@@ -301,9 +301,12 @@ async function handleOrderSubmit(event) {
     });
   } catch (err) {
     if (submitBtn) submitBtn.disabled = false;
-    if (err.status === 401) {
-      alert('Votre session a expiré. Veuillez vous reconnecter.');
+    if (err.status === 401 || err.code === 'ACCOUNT_SUSPENDED') {
+      alert(err.code === 'ACCOUNT_SUSPENDED' ? err.message : 'Votre session a expiré. Veuillez vous reconnecter.');
       window.location.href = 'connexion.html';
+    } else if (err.code === 'EMAIL_NOT_VERIFIED') {
+      alert(err.message);
+      window.location.href = 'verification.html';
     } else {
       alert('Commande non enregistrée : ' + err.message);
     }

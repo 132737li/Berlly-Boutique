@@ -62,6 +62,26 @@ L'offre gratuite de Render bloque le SMTP : on utilise l'API web de Resend (http
 3. Render → *Environment* : `BREVO_API_KEY` = la clé, et `MAIL_FROM` = `Berlly Boutique <berllyboutique@gmail.com>` (exactement l'adresse validée). Ne pas définir `RESEND_API_KEY`.
 4. Les e-mails peuvent arriver dans les courriers indésirables au début : demander aux clients de vérifier leurs spams.
 
+## 5 bis. Compte administrateur (Render)
+Variables à ajouter dans Render → *Environment* (puis redéployer) :
+
+| Variable | Valeur |
+|---|---|
+| `ADMIN_NAME` | `Berlly Boss` |
+| `ADMIN_USERNAME` | `berllyb2026` |
+| `ADMIN_EMAIL` | `berllyboutique@gmail.com` |
+| `ADMIN_PASSWORD_HASH` | le hash de votre mot de passe (voir ci-dessous) |
+| `ADMIN_AREA_PATH` | `gestion-9b8c2c56c6e4/index.html` |
+
+Générer le hash sur votre ordinateur (le mot de passe n'est jamais envoyé nulle part) :
+```bash
+cd server
+npm run hash-password -- "VotreMotDePasseAdmin"
+```
+Copiez la valeur affichée (elle commence par `$2a$` ou `$2b$`) dans `ADMIN_PASSWORD_HASH`. Au démarrage, le serveur crée le compte
+(ou met à jour son mot de passe si le hash a changé) et retire le rôle admin à tout autre compte.
+Connexion : page *Connexion* habituelle → bouton **Espace Admin** dans l'en-tête.
+
 ## 6. Test final (dans cet ordre)
 1. Créer un compte, se déconnecter, se reconnecter.
 2. Modifier le profil + la photo.

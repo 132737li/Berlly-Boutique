@@ -1,49 +1,20 @@
-const crypto = require('crypto');
 const express = require('express');
-const bcrypt = require('bcryptjs');
 
-const config = require('../config');
 const Order = require('../models/Order');
+const User = require('../models/User');
 const Product = require('../models/Product');
 const ProductImage = require('../models/ProductImage');
 const { serializeProduct, slugify, SLUG_RE } = require('../catalog');
-const { signToken, requireAdmin } = require('../middleware/auth');
-const { adminLimiter } = require('../middleware/limiters');
+const { requireAdmin } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errors');
-const { serializeOrder } = require('../utils/serialize');
+const { serializeOrder, serializeAdminUser } = require('../utils/serialize');
 const { ORDER_ID_RE, isString, clean, validPhoto } = require('../utils/validate');
 
 const router = express.Router();
 
-const digest = (value) => crypto.createHash('sha256').update(String(value)).digest();
-const safeEqual = (a, b) => crypto.timingSafeEqual(digest(a), digest(b));
+// L'administrateur se connecte comme tout le monde (POST /api/auth/login) avec son compte :
+// le rôle « admin » est relu en base à chaque requête (middleware requireAdmin).
 
-/* ---------- Connexion administrateur ---------- */
-router.post('/login', adminLimiter, asyncHandler(async (req, res) => {
-  const { username, password } = req.body || {};
-
-  if (!isString(username) || !isString(password)) {
-    return res.status(400).json({ message: "Veuillez saisir le nom d'utilisateur et le mot de passe." });
-  }
-  if (!config.adminUsername || !config.adminPasswordHash) {
-    return res.status(503).json({ message: "L'administration n'est pas configurée sur le serveur." });
-  }
-
-  let passwordOk = false;
-  try {
-    passwordOk = await bcrypt.compare(password, config.adminPasswordHash);
-  } catch (e) {
-    passwordOk = false;
-  }
-
-  if (!(safeEqual(username, config.adminUsername) && passwordOk)) {
-    return res.status(401).json({ message: "Nom d'utilisateur ou mot de passe incorrect." });
-  }
-
-  res.json({ token: signToken({ sub: 'admin', role: 'admin' }, '8h') });
-}));
-
-/* ---------- Commandes ---------- */
 router.get('/orders', requireAdmin, asyncHandler(async (req, res) => {
   const filter = {};
   if (req.query.status && req.query.status !== 'all') {
@@ -80,6 +51,61 @@ router.delete('/orders/:id', requireAdmin, asyncHandler(async (req, res) => {
   if (!result.deletedCount) return res.status(404).json({ message: 'Commande introuvable.' });
 
   res.json({ message: 'Commande supprimée.' });
+}));
+
+/* ---------- Utilisateurs ---------- */
+const USER_ID_RE = /^[a-f0-9]{24}$/;
+const USER_STATUSES = ['active', 'suspended'];
+
+router.get('/users', requireAdmin, asyncHandler(async (req, res) => {
+  const [users, orders] = await Promise.all([User.find({}).sort({ createdAt: -1 }), Order.find({})]);
+
+  const counts = new Map();
+  for (const order of orders) {
+    if (order.user) counts.set(String(order.user), (counts.get(String(order.user)) || 0) + 1);
+  }
+  res.json({ users: users.map((u) => serializeAdminUser(u, counts.get(String(u._id)) || 0)) });
+}));
+
+// Cible valide d'une action de gestion : ni soi-même, ni un autre compte administrateur
+async function findManagedUser(req, res) {
+  if (!USER_ID_RE.test(req.params.id)) { res.status(400).json({ message: 'Utilisateur invalide.' }); return null; }
+
+  const target = await User.findById(req.params.id);
+  if (!target) { res.status(404).json({ message: 'Utilisateur introuvable.' }); return null; }
+  if (String(target._id) === req.userId || target.role === 'admin') {
+    res.status(400).json({ message: 'Un compte administrateur ne peut pas être modifié ou supprimé ici.' });
+    return null;
+  }
+  return target;
+}
+
+router.patch('/users/:id', requireAdmin, asyncHandler(async (req, res) => {
+  const target = await findManagedUser(req, res);
+  if (!target) return;
+
+  const body = req.body || {};
+  if ('status' in body) {
+    if (!USER_STATUSES.includes(body.status)) return res.status(400).json({ message: 'Statut invalide.' });
+    target.status = body.status;
+  }
+  if ('emailVerified' in body) {
+    if (body.emailVerified !== true) return res.status(400).json({ message: 'Seule la validation de l\'e-mail est possible.' });
+    target.emailVerified = true;
+    target.verifyCodeHash = '';
+  }
+
+  await target.save();
+  res.json({ user: serializeAdminUser(target) });
+}));
+
+// Les commandes passées restent dans l'historique (elles gardent le nom et l'e-mail du client)
+router.delete('/users/:id', requireAdmin, asyncHandler(async (req, res) => {
+  const target = await findManagedUser(req, res);
+  if (!target) return;
+
+  await User.deleteOne({ _id: target._id });
+  res.json({ message: 'Utilisateur supprimé.' });
 }));
 
 /* ---------- Produits ---------- */

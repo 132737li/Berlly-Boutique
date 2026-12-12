@@ -1,15 +1,40 @@
 // Ce qui sort de l'API : jamais de hash de mot de passe, jamais d'_id Mongo brut.
 // Les noms de champs (id, date, cart...) sont ceux que ton site utilise déjà.
 
+const config = require('../config');
+
+// Utilisateur « côté client » : ce que le site garde dans le navigateur.
+// L'adresse de l'espace admin n'est donnée qu'à l'administrateur (elle n'apparaît dans aucun fichier public).
 function serializeUser(u) {
-  return {
+  const out = {
     id: String(u._id),
     username: u.username || '',
     name: u.name || '',
     email: u.email,
     phone: u.phone || '',
     photo: u.photo || '',
+    role: u.role === 'admin' ? 'admin' : 'user',
+    emailVerified: u.emailVerified !== false,
     createdAt: u.createdAt,
+  };
+  if (out.role === 'admin') out.adminPath = config.adminAreaPath;
+  return out;
+}
+
+// Utilisateur vu par l'administrateur (sans photo : trop lourde pour une liste)
+function serializeAdminUser(u, ordersCount = 0) {
+  return {
+    id: String(u._id),
+    username: u.username || '',
+    name: u.name || '',
+    email: u.email,
+    phone: u.phone || '',
+    role: u.role === 'admin' ? 'admin' : 'user',
+    status: u.status === 'suspended' ? 'suspended' : 'active',
+    emailVerified: u.emailVerified !== false,
+    createdAt: u.createdAt,
+    lastLoginAt: u.lastLoginAt || null,
+    ordersCount,
   };
 }
 
@@ -30,4 +55,4 @@ function serializeOrder(o) {
   };
 }
 
-module.exports = { serializeUser, serializeOrder };
+module.exports = { serializeUser, serializeAdminUser, serializeOrder };

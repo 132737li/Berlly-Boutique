@@ -30,4 +30,13 @@ const orderLimiter = rateLimit({
   message: tooMany,
 });
 
-module.exports = { authLimiter, adminLimiter, orderLimiter };
+// Saisie et renvoi du code de vérification d'e-mail (assez large pour un humain qui se trompe, trop étroit pour deviner un code)
+const verifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: Math.max(config.rateLimitMax, 15),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: tooMany,
+});
+
+module.exports = { authLimiter, adminLimiter, orderLimiter, verifyLimiter };

@@ -27,7 +27,11 @@ module.exports = {
   jwtSecret,
   clientOrigins: list(env.CLIENT_ORIGINS),
   clientUrl: (env.CLIENT_URL || '').replace(/\/$/, ''),
-  adminUsername: env.ADMIN_USERNAME || '',
+  // Compte administrateur : créé/mis à jour au démarrage à partir de ces variables (le mot de passe n'est connu que sous forme de hash)
+  adminUsername: (env.ADMIN_USERNAME || '').trim().toLowerCase(),
+  adminEmail: (env.ADMIN_EMAIL || '').trim().toLowerCase(),
+  adminName: (env.ADMIN_NAME || 'Administrateur').trim(),
+  adminAreaPath: (env.ADMIN_AREA_PATH || 'gestion-9b8c2c56c6e4/index.html').trim(),
   adminPasswordHash: env.ADMIN_PASSWORD_HASH || '',
   rateLimitMax: Number(env.RATE_LIMIT_MAX) || 20,
   orderRateLimitMax: Number(env.ORDER_RATE_LIMIT_MAX) || 10,

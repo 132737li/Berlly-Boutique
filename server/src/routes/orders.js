@@ -1,7 +1,6 @@
 const crypto = require('crypto');
 const express = require('express');
 
-const User = require('../models/User');
 const Order = require('../models/Order');
 const { getProduct, imageOf } = require('../catalog');
 const { requireUser } = require('../middleware/auth');
@@ -56,8 +55,13 @@ const newOrderNumber = () => `CMD-${Date.now()}-${crypto.randomBytes(2).toString
 router.post('/', requireUser, orderLimiter, asyncHandler(async (req, res) => {
   const body = req.body || {};
 
-  const user = await User.findById(req.userId);
-  if (!user) return res.status(401).json({ message: 'Compte introuvable. Veuillez vous reconnecter.' });
+  const user = req.user;
+  if (user.emailVerified === false) {
+    return res.status(403).json({
+      message: 'Vérifiez votre adresse e-mail avant de commander (un code vous a été envoyé).',
+      code: 'EMAIL_NOT_VERIFIED',
+    });
+  }
 
   const name = clean(body.name, 80);
   const phone = clean(body.phone, 30);

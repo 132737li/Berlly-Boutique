@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const config = require('../config');
 const User = require('../models/User');
 const { signToken, requireUser } = require('../middleware/auth');
-const { authLimiter } = require('../middleware/limiters');
+const { authLimiter, verifyLimiter } = require('../middleware/limiters');
 const { asyncHandler } = require('../middleware/errors');
 const { serializeUser } = require('../utils/serialize');
 const { sendMail } = require('../utils/mailer');
@@ -17,10 +17,36 @@ const router = express.Router();
 const DUMMY_HASH = bcrypt.hashSync('mot-de-passe-factice', config.bcryptRounds);
 
 const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
+// Le jeton ne contient que l'identifiant : le rôle et le statut sont relus en base à chaque requête (voir middleware/auth.js)
 const sessionFor = (user) => ({
-  token: signToken({ sub: String(user._id), role: 'user' }, '7d'),
+  token: signToken({ sub: String(user._id) }, user.role === 'admin' ? '8h' : '7d'),
   user: serializeUser(user),
 });
+
+/* ---------- Vérification de l'e-mail (code à 6 chiffres) ---------- */
+const CODE_VALIDITY_MS = 15 * 60 * 1000;
+const RESEND_COOLDOWN_MS = 60 * 1000;
+const MAX_CODE_ATTEMPTS = 5;
+const codeDigest = (code) => crypto.createHmac('sha256', config.jwtSecret).update(code).digest('hex');
+
+// Prépare un nouveau code sur l'utilisateur (à enregistrer ensuite) et le retourne
+function issueVerificationCode(user) {
+  const code = String(crypto.randomInt(100000, 1000000));
+  user.verifyCodeHash = codeDigest(code);
+  user.verifyCodeExpires = new Date(Date.now() + CODE_VALIDITY_MS);
+  user.verifyAttempts = 0;
+  user.verifySentAt = new Date();
+  return code;
+}
+
+// Envoi en arrière-plan : le temps de réponse ne dépend pas du service d'e-mail
+function mailVerificationCode(user, code) {
+  sendMail({
+    to: user.email,
+    subject: `Votre code de vérification Berlly Boutique : ${code}`,
+    text: `Bonjour,\n\nVotre code de vérification est : ${code}\n\nIl est valable 15 minutes. Saisissez-le sur le site pour confirmer votre adresse e-mail.\n\nSi vous n'avez pas créé de compte, ignorez ce message.`,
+  }).catch((err) => console.error("Envoi du code de vérification impossible :", err.message));
+}
 
 /* ---------- Inscription ---------- */
 router.post('/register', authLimiter, asyncHandler(async (req, res) => {
@@ -58,7 +84,10 @@ router.post('/register', authLimiter, asyncHandler(async (req, res) => {
 
   let user;
   try {
-    user = await User.create({ name: clean(name, 80), username: normalizedUsername, email: normalizedEmail, phone: cleanPhone, passwordHash });
+    user = await User.create({
+      name: clean(name, 80), username: normalizedUsername, email: normalizedEmail, phone: cleanPhone, passwordHash,
+      emailVerified: false,
+    });
   } catch (err) {
     if (err && err.code === 11000) {
       const field = err.keyPattern ? Object.keys(err.keyPattern)[0] : 'email';
@@ -66,6 +95,10 @@ router.post('/register', authLimiter, asyncHandler(async (req, res) => {
     }
     throw err;
   }
+
+  const code = issueVerificationCode(user);
+  await user.save();
+  mailVerificationCode(user, code);
 
   res.status(201).json(sessionFor(user));
 }));
@@ -85,20 +118,71 @@ router.post('/login', authLimiter, asyncHandler(async (req, res) => {
     return res.status(401).json({ message: "Nom d'utilisateur ou mot de passe incorrect." });
   }
 
+  // Mot de passe correct, mais compte suspendu par l'administrateur
+  if (user.status === 'suspended') {
+    return res.status(403).json({ message: 'Ce compte est suspendu. Contactez Berlly Boutique.', code: 'ACCOUNT_SUSPENDED' });
+  }
+
+  user.lastLoginAt = new Date();
+  await user.save();
+
   res.json(sessionFor(user));
 }));
 
 /* ---------- Mon profil ---------- */
 router.get('/me', requireUser, asyncHandler(async (req, res) => {
-  const user = await User.findById(req.userId);
-  if (!user) return res.status(401).json({ message: 'Compte introuvable. Veuillez vous reconnecter.' });
+  res.json({ user: serializeUser(req.user) });
+}));
+
+/* ---------- Vérification de l'e-mail ---------- */
+router.post('/verify-email', requireUser, verifyLimiter, asyncHandler(async (req, res) => {
+  const user = req.user;
+  if (user.emailVerified !== false) return res.json({ user: serializeUser(user) });
+
+  const code = isString(req.body && req.body.code) ? req.body.code.replace(/\s/g, '') : '';
+  if (!/^\d{6}$/.test(code)) return res.status(400).json({ message: 'Saisissez le code à 6 chiffres reçu par e-mail.' });
+
+  if (!user.verifyCodeHash || !user.verifyCodeExpires || new Date(user.verifyCodeExpires) < new Date()) {
+    return res.status(400).json({ message: 'Ce code a expiré. Demandez un nouveau code.' });
+  }
+  if ((user.verifyAttempts || 0) >= MAX_CODE_ATTEMPTS) {
+    return res.status(429).json({ message: 'Trop d\'essais. Demandez un nouveau code.' });
+  }
+
+  const expected = Buffer.from(user.verifyCodeHash);
+  const given = Buffer.from(codeDigest(code));
+  if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) {
+    user.verifyAttempts = (user.verifyAttempts || 0) + 1;
+    await user.save();
+    return res.status(400).json({ message: 'Code incorrect.' });
+  }
+
+  user.emailVerified = true;
+  user.verifyCodeHash = '';
+  user.verifyCodeExpires = undefined;
+  user.verifyAttempts = 0;
+  await user.save();
   res.json({ user: serializeUser(user) });
+}));
+
+router.post('/resend-verification', requireUser, verifyLimiter, asyncHandler(async (req, res) => {
+  const user = req.user;
+  if (user.emailVerified !== false) return res.json({ message: 'Votre adresse e-mail est déjà vérifiée.' });
+
+  const wait = RESEND_COOLDOWN_MS - (Date.now() - new Date(user.verifySentAt || 0).getTime());
+  if (wait > 0) {
+    return res.status(429).json({ message: `Patientez ${Math.ceil(wait / 1000)} secondes avant de redemander un code.` });
+  }
+
+  const code = issueVerificationCode(user);
+  await user.save();
+  mailVerificationCode(user, code);
+  res.json({ message: 'Un nouveau code vient d\'être envoyé.' });
 }));
 
 router.patch('/me', requireUser, asyncHandler(async (req, res) => {
   const body = req.body || {};
-  const user = await User.findById(req.userId);
-  if (!user) return res.status(401).json({ message: 'Compte introuvable. Veuillez vous reconnecter.' });
+  const user = req.user;
 
   // Le nom d'utilisateur et l'e-mail sont non modifiables : toute tentative de les changer est refusée
   if ('username' in body && (!isString(body.username) || normalizeUsername(body.username) !== (user.username || ''))) {
@@ -172,6 +256,8 @@ router.post('/reset-password', authLimiter, asyncHandler(async (req, res) => {
   user.passwordHash = await bcrypt.hash(password, config.bcryptRounds);
   user.resetTokenHash = '';
   user.resetTokenExpires = undefined;
+  // Avoir reçu le lien sur sa boîte mail prouve qu'elle appartient bien à la personne
+  user.emailVerified = true;
   await user.save();
 
   res.json({ message: 'Mot de passe modifié avec succès.' });

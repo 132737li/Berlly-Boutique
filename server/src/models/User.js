@@ -32,6 +32,21 @@ const userSchema = new mongoose.Schema(
     photo: { type: String, default: '', maxlength: 300000 },
     resetTokenHash: { type: String, default: '' },
     resetTokenExpires: { type: Date },
+
+    // Rôle : « admin » uniquement pour le compte défini dans les variables d'environnement du serveur
+    role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    // Statut géré par l'administrateur : un compte suspendu ne peut plus se connecter ni commander
+    status: { type: String, enum: ['active', 'suspended'], default: 'active' },
+
+    // Vérification de l'e-mail à l'inscription (code à 6 chiffres).
+    // Pas de valeur par défaut : les anciens comptes (champ absent) sont considérés comme vérifiés.
+    emailVerified: { type: Boolean },
+    verifyCodeHash: { type: String, default: '' },
+    verifyCodeExpires: { type: Date },
+    verifyAttempts: { type: Number, default: 0 },
+    verifySentAt: { type: Date },
+
+    lastLoginAt: { type: Date },
   },
   { timestamps: true }
 );

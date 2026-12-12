@@ -1,11 +1,12 @@
-const { test, describe } = require('node:test');
+const { test, describe, before } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 
-require('../support/setup');
+const { seedAdmin } = require('../support/setup');
 const { createApp } = require('../src/app');
 
 const app = createApp();
+before(seedAdmin);
 // 1 pixel WebP valide (très petit) encodé en data URL
 const PIXEL = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
 const bearer = (t) => ({ Authorization: `Bearer ${t}` });
@@ -29,19 +30,20 @@ describe('Produits : administration', () => {
   let admin, userToken, newId;
 
   test('connexion admin', async () => {
-    const res = await request(app).post('/api/admin/login').send({ username: 'patron', password: 'MotDePasseAdmin-2026' });
+    const res = await request(app).post('/api/auth/login').send({ username: 'patron', password: 'MotDePasseAdmin-2026' });
     admin = res.body.token;
     assert.ok(admin);
     userToken = (await request(app).post('/api/auth/register').send({
       name: 'Client', username: 'clientp', email: 'clientp@test.com', phone: '79000000', password: 'MotDePasse-123',
     })).body.token;
+    require('../support/setup').User.store.find((u) => u.username === 'clientp').emailVerified = true;
   });
 
   test('refusé sans jeton admin (ni avec un jeton client)', async () => {
     assert.equal((await request(app).get('/api/admin/products')).status, 401);
     assert.equal((await request(app).post('/api/admin/products').send({})).status, 401);
-    assert.equal((await request(app).post('/api/admin/products').set(bearer(userToken)).send({ name: 'X' })).status, 401);
-    assert.equal((await request(app).delete('/api/admin/products/mascara').set(bearer(userToken))).status, 401);
+    assert.equal((await request(app).post('/api/admin/products').set(bearer(userToken)).send({ name: 'X' })).status, 403);
+    assert.equal((await request(app).delete('/api/admin/products/mascara').set(bearer(userToken))).status, 403);
   });
 
   test('ajout : slug généré, catégorie, image, visible dans la page de la catégorie', async () => {

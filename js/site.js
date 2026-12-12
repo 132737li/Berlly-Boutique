@@ -2,6 +2,7 @@
    Berlly Boutique - Réglages communs à toutes les pages
    1. Force le HTTPS (sauf en local)
    2. Bouton flottant « Commander sur WhatsApp » (appel à l'action)
+   3. Application installable (PWA) : service worker + bouton « Installer l'application »
    ===================================================== */
 (function () {
   'use strict';
@@ -29,5 +30,51 @@
     link.setAttribute('aria-label', 'Commander ou poser une question sur WhatsApp');
     link.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Commander sur WhatsApp</span>';
     document.body.appendChild(link);
+  });
+
+  // 3. PWA : le service worker rend le site installable et utilisable (en partie) hors connexion
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || isLocal)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function (err) {
+        console.warn('Service worker non enregistré :', err.message);
+      });
+    });
+  }
+
+  // Bouton « Installer l'application » (Chrome / Edge / Android) : placé dans le pied de page.
+  // Sur iPhone : Partager > Sur l'écran d'accueil.
+  var installEvent = null;
+
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    installEvent = event;
+
+    document.addEventListener('DOMContentLoaded', addInstallButton);
+    if (document.readyState !== 'loading') addInstallButton();
+  });
+
+  function addInstallButton() {
+    var links = document.querySelector('.legal-links');
+    if (!installEvent || !links || links.querySelector('[data-install]')) return;
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('data-install', '');
+    button.textContent = 'Installer l\'application';
+    button.addEventListener('click', function () {
+      if (!installEvent) return;
+      installEvent.prompt();
+      installEvent.userChoice.finally(function () {
+        installEvent = null;
+        button.remove();
+      });
+    });
+    links.appendChild(button);
+  }
+
+  window.addEventListener('appinstalled', function () {
+    installEvent = null;
+    var button = document.querySelector('[data-install]');
+    if (button) button.remove();
   });
 })();

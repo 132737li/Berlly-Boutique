@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 
-require('../support/setup');
+const { User } = require('../support/setup');
 const { createApp } = require('../src/app');
 
 test('limitation de débit : trop de commandes = 429', async () => {
@@ -12,6 +12,7 @@ test('limitation de débit : trop de commandes = 429', async () => {
   const signup = await request(app).post('/api/auth/register').send({
     name: 'Spam', username: 'spammer', email: 'spam@test.com', phone: '79000000', password: 'MotDePasse-123',
   });
+  User.store.find((u) => u.username === 'spammer').emailVerified = true;
   const token = signup.body.token;
   const codes = [];
   for (let i = 0; i < 5; i++) {
