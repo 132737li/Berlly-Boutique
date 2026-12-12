@@ -34,6 +34,7 @@ function serializeAdminUser(u, ordersCount = 0) {
     emailVerified: u.emailVerified !== false,
     createdAt: u.createdAt,
     lastLoginAt: u.lastLoginAt || null,
+    warningsCount: u.warningsCount || 0,
     ordersCount,
   };
 }
@@ -55,4 +56,15 @@ function serializeOrder(o) {
   };
 }
 
-module.exports = { serializeUser, serializeAdminUser, serializeOrder };
+function serializeNotice(n) {
+  return {
+    id: String(n._id),
+    kind: n.kind === 'warning' ? 'warning' : 'info',
+    message: n.message,
+    orderId: n.orderNumber || '',
+    createdAt: n.createdAt,
+    read: !!n.readAt,
+  };
+}
+
+module.exports = { serializeUser, serializeAdminUser, serializeOrder, serializeNotice };

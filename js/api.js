@@ -129,6 +129,16 @@
       return data.user;
     },
 
+    // Messages de l'administrateur (avertissements, informations)
+    notices: async function () {
+      var data = await request('/notices');
+      return data.notices;
+    },
+
+    markNoticeRead: function (id) {
+      return request('/notices/' + encodeURIComponent(id) + '/read', { method: 'POST' });
+    },
+
     resendVerification: function () {
       return request('/auth/resend-verification', { method: 'POST' });
     },
@@ -191,6 +201,11 @@
 
       remove: function (id) {
         return request('/admin/orders/' + encodeURIComponent(id), { method: 'DELETE' });
+      },
+
+      // Message à un client à partir d'une commande : { kind: 'warning' | 'info', message, sendEmail }
+      sendNotice: function (orderId, fields) {
+        return request('/admin/orders/' + encodeURIComponent(orderId) + '/notice', { method: 'POST', body: fields });
       },
 
       /* --- Produits --- */

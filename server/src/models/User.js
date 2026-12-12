@@ -46,6 +46,9 @@ const userSchema = new mongoose.Schema(
     verifyAttempts: { type: Number, default: 0 },
     verifySentAt: { type: Date },
 
+    // Nombre d'avertissements envoyés par l'administrateur (fausses informations sur une commande, etc.)
+    warningsCount: { type: Number, default: 0 },
+
     lastLoginAt: { type: Date },
   },
   { timestamps: true }

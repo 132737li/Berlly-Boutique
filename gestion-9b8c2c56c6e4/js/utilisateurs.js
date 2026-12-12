@@ -89,6 +89,7 @@ function renderTable() {
         who.appendChild(document.createElement("br"));
         who.appendChild(make("small", "", "@" + user.username));
         if (user.role === "admin") who.appendChild(make("span", "status status-confirmed", "Admin"));
+        if (user.warningsCount) who.appendChild(make("span", "status status-pending", "⚠ " + user.warningsCount + (user.warningsCount > 1 ? " avertissements" : " avertissement")));
 
         const mail = make("td");
         mail.style.whiteSpace = "normal";

@@ -4,10 +4,12 @@ const Order = require('../models/Order');
 const User = require('../models/User');
 const Product = require('../models/Product');
 const ProductImage = require('../models/ProductImage');
+const Notice = require('../models/Notice');
+const { sendMail } = require('../utils/mailer');
 const { serializeProduct, slugify, SLUG_RE } = require('../catalog');
 const { requireAdmin } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errors');
-const { serializeOrder, serializeAdminUser } = require('../utils/serialize');
+const { serializeOrder, serializeAdminUser, serializeNotice } = require('../utils/serialize');
 const { ORDER_ID_RE, isString, clean, validPhoto } = require('../utils/validate');
 
 const router = express.Router();
@@ -51,6 +53,47 @@ router.delete('/orders/:id', requireAdmin, asyncHandler(async (req, res) => {
   if (!result.deletedCount) return res.status(404).json({ message: 'Commande introuvable.' });
 
   res.json({ message: 'Commande supprimée.' });
+}));
+
+/* ---------- Message au client à partir d'une commande ---------- */
+router.post('/orders/:id/notice', requireAdmin, asyncHandler(async (req, res) => {
+  if (!ORDER_ID_RE.test(req.params.id)) return res.status(400).json({ message: 'Numéro de commande invalide.' });
+
+  const body = req.body || {};
+  const kind = body.kind === 'warning' ? 'warning' : body.kind === 'info' ? 'info' : null;
+  const message = clean(body.message, 1000);
+  if (!kind) return res.status(400).json({ message: 'Type de message invalide.' });
+  if (message.length < 10) return res.status(400).json({ message: 'Le message est trop court (10 caractères minimum).' });
+  if (body.sendEmail !== undefined && typeof body.sendEmail !== 'boolean') return res.status(400).json({ message: 'Valeur invalide.' });
+
+  const order = await Order.findOne({ orderNumber: req.params.id });
+  if (!order) return res.status(404).json({ message: 'Commande introuvable.' });
+
+  const target = order.user ? await User.findById(order.user) : null;
+  if (!target) {
+    return res.status(404).json({ message: "Le compte de ce client n'existe plus : contactez-le par WhatsApp.", code: 'USER_GONE' });
+  }
+  if (target.role === 'admin') return res.status(400).json({ message: 'Impossible d\'envoyer un avertissement à un administrateur.' });
+
+  const notice = await Notice.create({ user: target._id, orderNumber: order.orderNumber, kind, message });
+
+  if (kind === 'warning') {
+    target.warningsCount = (target.warningsCount || 0) + 1;
+    await target.save();
+  }
+
+  // Copie par e-mail (en arrière-plan : la réponse ne dépend pas du service d'envoi)
+  if (body.sendEmail !== false) {
+    sendMail({
+      to: target.email,
+      subject: kind === 'warning'
+        ? `Avertissement concernant votre commande ${order.orderNumber} - Berlly Boutique`
+        : `Message concernant votre commande ${order.orderNumber} - Berlly Boutique`,
+      text: `Bonjour ${target.name || ''},\n\n${message}\n\nCommande concernée : ${order.orderNumber}\n\nBerlly Boutique\nWhatsApp : +257 67 52 97 51`,
+    }).catch((err) => console.error("Envoi du message au client impossible :", err.message));
+  }
+
+  res.status(201).json({ notice: serializeNotice(notice), warningsCount: target.warningsCount || 0 });
 }));
 
 /* ---------- Utilisateurs ---------- */

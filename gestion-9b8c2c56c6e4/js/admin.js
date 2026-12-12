@@ -527,6 +527,18 @@ function displayOrders() {
 
 
                     <button
+                        class="action-button contact-button"
+                        onclick="openNotice('${order.id}')"
+                        title="Contacter ou avertir le client"
+                        aria-label="Contacter ou avertir le client"
+                    >
+
+                        <i class="fa-solid fa-message"></i>
+
+                    </button>
+
+
+                    <button
                         class="action-button delete-button"
                         onclick="deleteOrder('${order.id}')"
                         title="Supprimer"

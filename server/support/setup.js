@@ -80,7 +80,8 @@ function stub(file, exports) {
   require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };
 }
 
-const User = fakeModel({ unique: ['email', 'username'], defaults: { name: '', phone: '', photo: '', resetTokenHash: '', role: 'user', status: 'active', verifyAttempts: 0 } });
+const User = fakeModel({ unique: ['email', 'username'], defaults: { name: '', phone: '', photo: '', resetTokenHash: '', role: 'user', status: 'active', verifyAttempts: 0, warningsCount: 0 } });
+const Notice = fakeModel({ defaults: { kind: 'info', orderNumber: '' } });
 const Order = fakeModel({ unique: ['orderNumber'], defaults: { status: 'En attente', payment: '', transactionRef: '' } });
 Order.STATUSES = ['En attente', 'Confirmée', 'Expédiée', 'Livrée', 'Annulée'];
 
@@ -93,6 +94,7 @@ require('../src/seed-products').SEED_PRODUCTS.forEach((p, i) => Product.create({
 const mails = [];
 stub('models/User.js', User);
 stub('models/Order.js', Order);
+stub('models/Notice.js', Notice);
 stub('models/Product.js', Product);
 stub('models/ProductImage.js', ProductImage);
 stub('utils/mailer.js', { sendMail: async (mail) => { mails.push(mail); } });
@@ -101,4 +103,4 @@ stub('utils/mailer.js', { sendMail: async (mail) => { mails.push(mail); } });
 const quiet = { log() {}, warn() {}, error() {} };
 const seedAdmin = () => require('../src/adminAccount').ensureAdminAccount(quiet);
 
-module.exports = { User, Order, Product, ProductImage, mails, seedAdmin };
+module.exports = { User, Order, Notice, Product, ProductImage, mails, seedAdmin };

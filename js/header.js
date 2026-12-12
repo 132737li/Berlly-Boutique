@@ -83,6 +83,57 @@
     header.insertAdjacentElement('afterend', banner);
   }
 
+
+  // Messages de l'administrateur (avertissements...) : affichés en haut de la page jusqu'à « J'ai compris »
+  var noticeFor = null;
+  function renderNotices(user) {
+    var old = document.getElementById('notice-banners');
+    if (!user) {
+      if (old) old.remove();
+      noticeFor = null;
+      return;
+    }
+    if (noticeFor === user.id || !window.API) return;
+    noticeFor = user.id;
+
+    API.notices().then(function (list) {
+      var unread = list.filter(function (n) { return !n.read; }).slice(0, 3);
+      var box = document.getElementById('notice-banners');
+      if (box) box.remove();
+      var header = document.querySelector('header');
+      if (!unread.length || !header) return;
+
+      box = document.createElement('div');
+      box.id = 'notice-banners';
+      unread.forEach(function (n) {
+        var row = document.createElement('div');
+        row.className = 'notice-banner notice-' + n.kind;
+        row.setAttribute('role', 'alert');
+
+        var text = document.createElement('p');
+        var title = document.createElement('strong');
+        title.textContent = (n.kind === 'warning' ? 'Avertissement de Berlly Boutique : ' : 'Message de Berlly Boutique : ');
+        text.appendChild(title);
+        // textContent : le message n'est jamais interprété comme du HTML
+        text.appendChild(document.createTextNode(n.message + (n.orderId ? ' (commande ' + n.orderId + ')' : '')));
+
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'J\'ai compris';
+        button.addEventListener('click', function () {
+          API.markNoticeRead(n.id).catch(function () { /* sera réaffiché à la prochaine visite */ });
+          row.remove();
+          if (!box.children.length) box.remove();
+        });
+
+        row.appendChild(text);
+        row.appendChild(button);
+        box.appendChild(row);
+      });
+      header.insertAdjacentElement('afterend', box);
+    }).catch(function () { noticeFor = null; });
+  }
+
   function render() {
     var guestLinks = document.getElementById('guest-links');
     var headerAuth = document.getElementById('header-auth');
@@ -95,6 +146,7 @@
 
     renderAdminButton(user);
     renderVerifyBanner(user);
+    renderNotices(user);
 
     if (!user) {
       closeDropdown();

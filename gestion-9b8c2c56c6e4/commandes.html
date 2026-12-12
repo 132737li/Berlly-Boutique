@@ -181,6 +181,54 @@
 
             </div>
 
+
+            <!-- FENÊTRE : CONTACTER LE CLIENT -->
+
+            <div id="notice-modal" class="modal">
+
+                <div class="modal-content">
+
+                    <button id="close-notice" class="close-modal" type="button" aria-label="Fermer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+
+                    <h2>Contacter le client</h2>
+
+                    <p id="notice-summary" class="notice-summary"></p>
+
+                    <div class="notice-form">
+
+                        <label for="notice-template">Modèle de message</label>
+                        <select id="notice-template">
+                            <option value="warning1">Avertissement : fausses informations</option>
+                            <option value="warning2">Dernier avertissement avant suspension</option>
+                            <option value="info">Demande de précisions</option>
+                        </select>
+
+                        <label for="notice-text">Message (vous pouvez le modifier)</label>
+                        <textarea id="notice-text" rows="8" maxlength="1000"></textarea>
+
+                        <label class="notice-check">
+                            <input type="checkbox" id="notice-email" checked>
+                            Envoyer aussi une copie par e-mail
+                        </label>
+
+                        <p id="notice-status" class="form-message" role="status"></p>
+
+                        <div class="notice-actions">
+                            <button type="button" id="notice-send" class="primary-button">Envoyer sur le site</button>
+                            <button type="button" id="notice-whatsapp" class="secondary-button">Écrire sur WhatsApp</button>
+                            <button type="button" id="notice-suspend" class="danger-button">Suspendre le compte</button>
+                        </div>
+
+                        <p class="notice-hint">Le client voit le message en haut de chaque page du site jusqu'à ce qu'il clique sur « J'ai compris ».</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </main>
 
     </div>
@@ -189,6 +237,7 @@
     <script src="../js/api.js"></script>
     <script src="js/admin.js"></script>
     <script src="js/mobile.js"></script>
+    <script src="js/messages.js"></script>
 
 </body>
 
