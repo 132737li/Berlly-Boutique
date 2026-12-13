@@ -40,6 +40,7 @@ function createApp() {
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
   app.use('/api/auth', require('./routes/auth'));
+  app.use('/api/human', require('./routes/human'));
   app.use('/api/products', require('./routes/products'));
   app.use('/api/orders', require('./routes/orders'));
   app.use('/api/notices', require('./routes/notices'));

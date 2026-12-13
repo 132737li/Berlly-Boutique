@@ -6,6 +6,7 @@ const config = require('../config');
 const User = require('../models/User');
 const { signToken, requireUser } = require('../middleware/auth');
 const { authLimiter, verifyLimiter } = require('../middleware/limiters');
+const { requireHuman } = require('../utils/human');
 const { asyncHandler } = require('../middleware/errors');
 const { serializeUser } = require('../utils/serialize');
 const { sendMail } = require('../utils/mailer');
@@ -49,7 +50,7 @@ function mailVerificationCode(user, code) {
 }
 
 /* ---------- Inscription ---------- */
-router.post('/register', authLimiter, asyncHandler(async (req, res) => {
+router.post('/register', authLimiter, requireHuman, asyncHandler(async (req, res) => {
   const { name, username, email, phone, password, website } = req.body || {};
 
   // Champ piège anti-spam : invisible pour les humains, les robots le remplissent
@@ -215,7 +216,7 @@ router.patch('/me', requireUser, asyncHandler(async (req, res) => {
 }));
 
 /* ---------- Mot de passe oublié ---------- */
-router.post('/forgot-password', authLimiter, asyncHandler(async (req, res) => {
+router.post('/forgot-password', authLimiter, requireHuman, asyncHandler(async (req, res) => {
   const { email } = req.body || {};
   if (!validEmail(email)) return res.status(400).json({ message: 'Adresse e-mail invalide.' });
 

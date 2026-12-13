@@ -7,6 +7,7 @@ process.env.CLIENT_URL = 'https://boutique.example/site';
 process.env.ADMIN_USERNAME = 'patron';
 process.env.ADMIN_EMAIL = 'boss@test.com';
 process.env.ADMIN_NAME = 'Berlly Boss';
+process.env.HUMAN_CHECK = process.env.HUMAN_CHECK || 'off'; // les tests dédiés (human.test.js) le réactivent
 process.env.RATE_LIMIT_MAX = process.env.RATE_LIMIT_MAX || '1000';
 process.env.ORDER_RATE_LIMIT_MAX = process.env.ORDER_RATE_LIMIT_MAX || '1000';
 process.env.ADMIN_PASSWORD_HASH = require('bcryptjs').hashSync('MotDePasseAdmin-2026', 4);

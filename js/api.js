@@ -143,8 +143,20 @@
       return request('/auth/resend-verification', { method: 'POST' });
     },
 
-    forgotPassword: function (email) {
-      return request('/auth/forgot-password', { method: 'POST', body: { email: email }, keepSession: true });
+    // human : { humanToken, humanAnswer } fourni par js/human.js
+    forgotPassword: function (email, human) {
+      var body = { email: email };
+      if (human) { body.humanToken = human.humanToken; body.humanAnswer = human.humanAnswer; }
+      return request('/auth/forgot-password', { method: 'POST', body: body, keepSession: true });
+    },
+
+    // Vérification « je ne suis pas un robot »
+    humanChallenge: function () {
+      return request('/human/challenge', { keepSession: true });
+    },
+
+    verifyHuman: function (human) {
+      return request('/human/verify', { method: 'POST', body: human, keepSession: true });
     },
 
     resetPassword: function (token, password) {

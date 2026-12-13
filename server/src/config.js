@@ -37,6 +37,8 @@ module.exports = {
   orderRateLimitMax: Number(env.ORDER_RATE_LIMIT_MAX) || 10,
   bcryptRounds: Number(env.BCRYPT_ROUNDS) || 12,
   // Resend (recommandé en ligne) : clé API commençant par re_
+  // Vérification « je ne suis pas un robot » sur l'inscription et le mot de passe oublié (désactivable uniquement pour les tests : HUMAN_CHECK=off)
+  humanCheck: env.HUMAN_CHECK !== 'off',
   resendApiKey: env.RESEND_API_KEY || '',
   // Brevo : clé API commençant par xkeysib- (brevo.com > SMTP et API > Clés API)
   brevoApiKey: env.BREVO_API_KEY || '',

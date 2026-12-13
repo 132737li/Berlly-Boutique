@@ -85,6 +85,10 @@ async function handleRegister(event) {
   if (fields.password.length < 8) return setMessage(msg, 'Le mot de passe doit contenir au moins 8 caractères.');
   if (fields.password !== $('register-confirm').value) return setMessage(msg, 'Les mots de passe ne correspondent pas.');
 
+  const human = Human.read(form);
+  if (!human) return setMessage(msg, 'Répondez à la question de vérification : prouvez que vous n\'êtes pas un robot.');
+  Object.assign(fields, human);
+
   setBusy(form, true);
   setMessage(msg, 'Création du compte…', true);
   try {
@@ -94,6 +98,7 @@ async function handleRegister(event) {
   } catch (err) {
     setMessage(msg, err.message);
     setBusy(form, false);
+    Human.refresh(form); // le jeton précédent est utilisé : nouvelle question
   }
 }
 
@@ -129,14 +134,18 @@ async function handleForgotPassword(event) {
   const email = $('forgot-email').value.trim();
   if (!email) return setMessage(msg, 'Veuillez saisir votre adresse e-mail.');
 
+  const human = Human.read(form);
+  if (!human) return setMessage(msg, 'Répondez à la question de vérification : prouvez que vous n\'êtes pas un robot.');
+
   setBusy(form, true);
   try {
-    const data = await API.forgotPassword(email);
+    const data = await API.forgotPassword(email, human);
     setMessage(msg, data.message, true);
   } catch (err) {
     setMessage(msg, err.message);
   }
   setBusy(form, false);
+  Human.refresh(form);
 }
 
 /* ---------- Nouveau mot de passe (lien reçu par e-mail : ?token=...) ---------- */

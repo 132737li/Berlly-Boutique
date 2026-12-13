@@ -39,4 +39,13 @@ const verifyLimiter = rateLimit({
   message: tooMany,
 });
 
-module.exports = { authLimiter, adminLimiter, orderLimiter, verifyLimiter };
+// Demandes de questions anti-robot : assez large pour un humain qui se trompe, pas pour un robot
+const humanLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: Math.max(config.rateLimitMax * 3, 60),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: tooMany,
+});
+
+module.exports = { authLimiter, adminLimiter, orderLimiter, verifyLimiter, humanLimiter };

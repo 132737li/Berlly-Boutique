@@ -56,6 +56,12 @@
         return;
       }
 
+      var human = window.Human && Human.read(form);
+      if (!human) {
+        status.textContent = 'Répondez à la question de vérification : prouvez que vous n\'êtes pas un robot.';
+        return;
+      }
+
       var text =
         'Message depuis le site Berlly Boutique\n\n' +
         'Nom : ' + field('contact-name').value.trim() + '\n' +
@@ -64,10 +70,23 @@
         'Adresse : ' + field('contact-address').value.trim() + '\n\n' +
         field('contact-message').value.trim();
 
-      status.textContent = 'Ouverture de WhatsApp pour envoyer votre message…';
-      window.open('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
-      form.reset();
-      opened = Date.now();
+      // La fenêtre WhatsApp est ouverte tout de suite (clic de l'utilisateur) pour ne pas être bloquée, puis dirigée vers WhatsApp si la vérification réussit
+      var popup = window.open('', '_blank');
+      if (popup) popup.opener = null;
+      status.textContent = 'Vérification en cours…';
+
+      API.verifyHuman(human).then(function () {
+        var url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+        if (popup) popup.location.href = url; else window.location.href = url;
+        status.textContent = 'Ouverture de WhatsApp pour envoyer votre message…';
+        form.reset();
+        opened = Date.now();
+      }).catch(function (err) {
+        if (popup) popup.close();
+        status.textContent = err.message;
+      }).then(function () {
+        Human.refresh(form);
+      });
     });
   });
 })();
