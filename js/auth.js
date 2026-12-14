@@ -102,24 +102,73 @@ async function handleRegister(event) {
   }
 }
 
-/* ---------- Connexion ---------- */
+/* ---------- Connexion (mot de passe, puis code de l'application si la double authentification est activée) ---------- */
+let pendingChallenge = null;
+
+function showLoginStep(step) {
+  $('login-step1').hidden = step !== 1;
+  $('login-step2').hidden = step !== 2;
+  const button = document.querySelector('#login-form button[type="submit"]');
+  if (button) button.textContent = step === 1 ? 'Se connecter' : 'Valider le code';
+  if (step === 2) { $('login-code').value = ''; $('login-code').focus(); } else pendingChallenge = null;
+}
+
+function afterLogin(user, delay) {
+  // E-mail pas encore vérifié : on propose directement la saisie du code
+  const next = user.emailVerified === false ? 'verification.html' : 'index.html';
+  setTimeout(() => { window.location.href = next; }, delay);
+}
+
 async function handleLogin(event) {
   event.preventDefault();
   const form = event.target;
   const msg = $('login-message');
+
+  /* Étape 2 : code de l'application (ou code de secours) */
+  if (pendingChallenge) {
+    const code = $('login-code').value.trim();
+    if (!code) return setMessage(msg, 'Saisissez le code de votre application d\'authentification.');
+
+    setBusy(form, true);
+    try {
+      const result = await API.loginTwoFactor(pendingChallenge, code);
+      setMessage(msg, result.usedBackup ? `Code de secours utilisé : il vous en reste ${result.backupCodesLeft}.` : 'Connexion réussie !', true);
+      afterLogin(result.user, result.usedBackup ? 1800 : 600);
+    } catch (err) {
+      setMessage(msg, err.message);
+      if (err.code === 'TWOFA_EXPIRED') showLoginStep(1);
+      setBusy(form, false);
+    }
+    return;
+  }
+
+  /* Étape 1 : nom d'utilisateur + mot de passe */
   const username = $('login-username').value.trim();
   const password = $('login-password').value;
-
   if (!username || !password) return setMessage(msg, "Veuillez saisir votre nom d'utilisateur et votre mot de passe.");
 
   setBusy(form, true);
   setMessage(msg, 'Connexion…', true);
   try {
-    const user = await API.login(username, password);
+    const result = await API.login(username, password);
+
+    if (result.twoFactorRequired) {
+      pendingChallenge = result.challenge;
+      showLoginStep(2);
+      setMessage(msg, '');
+      setBusy(form, false);
+      return;
+    }
+    if (result.twoFactorSetupRequired) {
+      // Compte administrateur sans double authentification : il doit l'activer avant d'entrer
+      sessionStorage.setItem('berlly_setup_token', result.setupToken);
+      setMessage(msg, 'Double authentification obligatoire pour l\'administrateur : activation…', true);
+      setTimeout(() => { window.location.href = 'securite.html?setup=1'; }, 700);
+      return;
+    }
+
     setMessage(msg, 'Connexion réussie !', true);
-    // E-mail pas encore vérifié : on propose directement la saisie du code
-    const next = user.emailVerified === false ? 'verification.html' : 'index.html';
-    setTimeout(() => { window.location.href = next; }, 600);
+    afterLogin(result, 600);
   } catch (err) {
     setMessage(msg, err.message);
     setBusy(form, false);
@@ -319,6 +368,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   bind('register-form', 'submit', handleRegister);
   bind('login-form', 'submit', handleLogin);
+  bind('login-code-back', 'click', () => { showLoginStep(1); setMessage($('login-message'), ''); });
+  bind('login-code-backup', 'click', () => {
+    $('login-code').placeholder = 'abcde-12345';
+    $('login-code').style.letterSpacing = '1px';
+    $('login-code').focus();
+    setMessage($('login-message'), 'Saisissez l\'un de vos codes de secours (format abcde-12345).', true);
+  });
   bind('forgot-form', 'submit', handleForgotPassword);
   bind('reset-form', 'submit', handleResetPassword);
   bind('verify-form', 'submit', handleVerify);

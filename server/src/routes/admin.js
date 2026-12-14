@@ -5,6 +5,11 @@ const User = require('../models/User');
 const Product = require('../models/Product');
 const ProductImage = require('../models/ProductImage');
 const Notice = require('../models/Notice');
+const DeletionRequest = require('../models/DeletionRequest');
+const Review = require('../models/Review');
+const twoFactor = require('../utils/twoFactor');
+const { isOwner } = require('../utils/owner');
+const { requestReview } = require('../utils/reviewRequest');
 const { sendMail } = require('../utils/mailer');
 const { serializeProduct, slugify, SLUG_RE } = require('../catalog');
 const { requireAdmin } = require('../middleware/auth');
@@ -41,8 +46,15 @@ router.patch('/orders/:id/status', requireAdmin, asyncHandler(async (req, res) =
   const order = await Order.findOne({ orderNumber: req.params.id });
   if (!order) return res.status(404).json({ message: 'Commande introuvable.' });
 
+  const previous = order.status;
   order.status = status;
   await order.save();
+
+  // Commande livrée : on demande son avis au client (une seule fois par commande)
+  if (status === 'Livrée' && previous !== 'Livrée') {
+    requestReview(order).catch((err) => console.error("Demande d'avis impossible :", err.message));
+  }
+
   res.json({ order: serializeOrder(order) });
 }));
 
@@ -101,23 +113,33 @@ const USER_ID_RE = /^[a-f0-9]{24}$/;
 const USER_STATUSES = ['active', 'suspended'];
 
 router.get('/users', requireAdmin, asyncHandler(async (req, res) => {
-  const [users, orders] = await Promise.all([User.find({}).sort({ createdAt: -1 }), Order.find({})]);
+  const [users, orders, pending] = await Promise.all([
+    User.find({}).sort({ createdAt: -1 }),
+    Order.find({}),
+    DeletionRequest.find({ status: 'pending' }),
+  ]);
 
   const counts = new Map();
   for (const order of orders) {
     if (order.user) counts.set(String(order.user), (counts.get(String(order.user)) || 0) + 1);
   }
-  res.json({ users: users.map((u) => serializeAdminUser(u, counts.get(String(u._id)) || 0)) });
+  const wantsDeletion = new Set(pending.map((r) => String(r.user)));
+
+  res.json({
+    users: users.map((u) => ({ ...serializeAdminUser(u, counts.get(String(u._id)) || 0), deletionRequested: wantsDeletion.has(String(u._id)) })),
+  });
 }));
 
-// Cible valide d'une action de gestion : ni soi-même, ni un autre compte administrateur
+// Cible valide d'une action de gestion : ni soi-même, ni le propriétaire ; un administrateur n'est modifiable que par le propriétaire
 async function findManagedUser(req, res) {
   if (!USER_ID_RE.test(req.params.id)) { res.status(400).json({ message: 'Utilisateur invalide.' }); return null; }
 
   const target = await User.findById(req.params.id);
   if (!target) { res.status(404).json({ message: 'Utilisateur introuvable.' }); return null; }
-  if (String(target._id) === req.userId || target.role === 'admin') {
-    res.status(400).json({ message: 'Un compte administrateur ne peut pas être modifié ou supprimé ici.' });
+  if (String(target._id) === req.userId) { res.status(400).json({ message: 'Vous ne pouvez pas modifier votre propre compte ici.' }); return null; }
+  if (isOwner(target)) { res.status(400).json({ message: 'Le compte du propriétaire est protégé.' }); return null; }
+  if (target.role === 'admin' && !isOwner(req.user)) {
+    res.status(403).json({ message: 'Seul le propriétaire peut modifier un administrateur.' });
     return null;
   }
   return target;
@@ -128,6 +150,8 @@ router.patch('/users/:id', requireAdmin, asyncHandler(async (req, res) => {
   if (!target) return;
 
   const body = req.body || {};
+  let promoted = false;
+
   if ('status' in body) {
     if (!USER_STATUSES.includes(body.status)) return res.status(400).json({ message: 'Statut invalide.' });
     target.status = body.status;
@@ -138,7 +162,42 @@ router.patch('/users/:id', requireAdmin, asyncHandler(async (req, res) => {
     target.verifyCodeHash = '';
   }
 
+  // Promouvoir / rétrograder : réservé au propriétaire. Un administrateur promu devra activer la double authentification à sa prochaine connexion.
+  if ('role' in body) {
+    if (!isOwner(req.user)) return res.status(403).json({ message: 'Seul le propriétaire peut promouvoir ou rétrograder un utilisateur.' });
+    if (body.role === 'admin') {
+      if (target.role === 'admin') return res.status(400).json({ message: 'Ce compte est déjà administrateur.' });
+      if (target.emailVerified === false) return res.status(400).json({ message: 'Son adresse e-mail doit d\'abord être vérifiée.' });
+      if (target.status === 'suspended') return res.status(400).json({ message: 'Réactivez d\'abord ce compte.' });
+      target.role = 'admin';
+      target.promotedAt = new Date();
+      promoted = true;
+    } else if (body.role === 'user') {
+      if (target.role !== 'admin') return res.status(400).json({ message: 'Ce compte n\'est pas administrateur.' });
+      target.role = 'user';
+      target.promotedAt = undefined;
+    } else {
+      return res.status(400).json({ message: 'Rôle invalide.' });
+    }
+    target.tokenVersion = (target.tokenVersion || 0) + 1; // ses sessions actuelles sont coupées : il se reconnecte avec son nouveau rôle
+  }
+
+  // Téléphone perdu : on remet la double authentification à zéro (l'utilisateur pourra la reconfigurer)
+  if (body.resetTwoFactor === true) {
+    twoFactor.reset(target);
+    target.tokenVersion = (target.tokenVersion || 0) + 1;
+  }
+
   await target.save();
+
+  if (promoted) {
+    sendMail({
+      to: target.email,
+      subject: 'Vous êtes maintenant administrateur de Berlly Boutique',
+      text: `Bonjour ${target.name || ''},\n\nVous avez été promu(e) administrateur de Berlly Boutique. Par sécurité, la double authentification est obligatoire : à votre prochaine connexion, vous serez guidé(e) pour l'activer avec une application d'authentification (Google Authenticator, Microsoft Authenticator...).\n\nBerlly Boutique`,
+    }).catch((err) => console.error("Notification de promotion impossible :", err.message));
+  }
+
   res.json({ user: serializeAdminUser(target) });
 }));
 
@@ -149,6 +208,94 @@ router.delete('/users/:id', requireAdmin, asyncHandler(async (req, res) => {
 
   await User.deleteOne({ _id: target._id });
   res.json({ message: 'Utilisateur supprimé.' });
+}));
+
+/* ---------- Demandes de suppression de compte ---------- */
+const serializeDeletion = (r) => ({
+  id: String(r._id),
+  status: r.status,
+  reason: r.reason,
+  name: r.snapshot ? r.snapshot.name : '',
+  username: r.snapshot ? r.snapshot.username : '',
+  email: r.snapshot ? r.snapshot.email : '',
+  decisionNote: r.decisionNote || '',
+  createdAt: r.createdAt,
+  decidedAt: r.decidedAt || null,
+});
+
+router.get('/deletion-requests', requireAdmin, asyncHandler(async (req, res) => {
+  const all = await DeletionRequest.find({}).sort({ createdAt: -1 });
+  const ordered = [...all.filter((r) => r.status === 'pending'), ...all.filter((r) => r.status !== 'pending')];
+  res.json({ requests: ordered.slice(0, 100).map(serializeDeletion) });
+}));
+
+router.patch('/deletion-requests/:id', requireAdmin, asyncHandler(async (req, res) => {
+  if (!USER_ID_RE.test(req.params.id)) return res.status(400).json({ message: 'Demande invalide.' });
+
+  const decision = req.body && req.body.decision;
+  if (decision !== 'approve' && decision !== 'reject') return res.status(400).json({ message: 'Décision invalide.' });
+  const note = clean(req.body.note || '', 500);
+
+  const request = await DeletionRequest.findById(req.params.id);
+  if (!request) return res.status(404).json({ message: 'Demande introuvable.' });
+  if (request.status !== 'pending') return res.status(409).json({ message: 'Cette demande a déjà été traitée.' });
+
+  const user = await User.findById(request.user);
+
+  if (decision === 'approve') {
+    if (user && user.role === 'admin') return res.status(400).json({ message: 'Un compte administrateur ne peut pas être supprimé ici.' });
+    if (user) await User.deleteOne({ _id: user._id });
+    request.status = 'approved';
+    sendMail({
+      to: request.snapshot.email,
+      subject: 'Votre compte Berlly Boutique a été supprimé',
+      text: `Bonjour ${request.snapshot.name || ''},\n\nComme vous l'avez demandé, votre compte Berlly Boutique (@${request.snapshot.username}) a été supprimé. Vos anciennes commandes restent dans notre historique comptable.\n\nMerci de votre confiance.\nBerlly Boutique`,
+    }).catch((err) => console.error("E-mail de suppression de compte impossible :", err.message));
+  } else {
+    request.status = 'rejected';
+    if (user) {
+      const message = note
+        ? `Votre demande de suppression de compte a été refusée. Motif : ${note}`
+        : 'Votre demande de suppression de compte a été refusée. Contactez-nous sur WhatsApp au +257 67 52 97 51 pour en discuter.';
+      await Notice.create({ user: user._id, kind: 'info', message });
+      sendMail({ to: user.email, subject: 'Votre demande de suppression de compte', text: `Bonjour ${user.name || ''},\n\n${message}\n\nBerlly Boutique` })
+        .catch((err) => console.error("E-mail de refus impossible :", err.message));
+    }
+  }
+
+  request.decisionNote = note;
+  request.decidedAt = new Date();
+  await request.save();
+  res.json({ request: serializeDeletion(request) });
+}));
+
+/* ---------- Avis des clients (modération) ---------- */
+const serializeReview = (r) => ({
+  id: String(r._id), orderId: r.orderNumber, name: r.displayName, rating: r.rating, comment: r.comment || '', status: r.status, createdAt: r.createdAt,
+});
+
+router.get('/reviews', requireAdmin, asyncHandler(async (req, res) => {
+  const reviews = await Review.find({}).sort({ createdAt: -1 });
+  res.json({ reviews: reviews.slice(0, 200).map(serializeReview) });
+}));
+
+router.patch('/reviews/:id', requireAdmin, asyncHandler(async (req, res) => {
+  if (!USER_ID_RE.test(req.params.id)) return res.status(400).json({ message: 'Avis invalide.' });
+  const status = req.body && req.body.status;
+  if (status !== 'published' && status !== 'hidden') return res.status(400).json({ message: 'Statut invalide.' });
+
+  const review = await Review.findById(req.params.id);
+  if (!review) return res.status(404).json({ message: 'Avis introuvable.' });
+  review.status = status;
+  await review.save();
+  res.json({ review: serializeReview(review) });
+}));
+
+router.delete('/reviews/:id', requireAdmin, asyncHandler(async (req, res) => {
+  if (!USER_ID_RE.test(req.params.id)) return res.status(400).json({ message: 'Avis invalide.' });
+  const result = await Review.deleteOne({ _id: req.params.id });
+  if (!result.deletedCount) return res.status(404).json({ message: 'Avis introuvable.' });
+  res.json({ message: 'Avis supprimé.' });
 }));
 
 /* ---------- Produits ---------- */

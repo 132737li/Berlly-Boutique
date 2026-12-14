@@ -75,6 +75,50 @@
 
             <p class="auth-message" id="profile-message"></p>
 
+            <!-- SÉCURITÉ -->
+            <section class="profile-section" aria-labelledby="sec-title">
+                <h3 id="sec-title">Sécurité du compte</h3>
+
+                <p id="twofa-status" class="profile-note">Double authentification : …</p>
+                <p><a href="securite.html" class="auth-btn" style="display:inline-block;text-align:center;text-decoration:none" id="twofa-link">Gérer la double authentification</a></p>
+
+                <h4>Changer mon mot de passe</h4>
+                <form id="password-form" novalidate>
+                    <div class="form-group">
+                        <label for="pw-current">Mot de passe actuel</label>
+                        <input type="password" id="pw-current" autocomplete="current-password" maxlength="128" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pw-new">Nouveau mot de passe</label>
+                        <input type="password" id="pw-new" autocomplete="new-password" minlength="8" maxlength="128" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pw-confirm">Confirmer le nouveau mot de passe</label>
+                        <input type="password" id="pw-confirm" autocomplete="new-password" minlength="8" maxlength="128" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Changer le mot de passe</button>
+                </form>
+                <p class="auth-message" id="password-message" role="status"></p>
+            </section>
+
+            <!-- SUPPRESSION DE COMPTE (après accord de l'administrateur) -->
+            <section class="profile-section" id="deletion-section" aria-labelledby="del-title">
+                <h3 id="del-title">Supprimer mon compte</h3>
+                <p class="profile-note">Vous ne pouvez pas supprimer votre compte vous-même : expliquez-nous pourquoi, l'administrateur examinera votre demande et vous répondra.</p>
+
+                <div id="deletion-status" class="deletion-status" hidden></div>
+
+                <form id="deletion-form" novalidate>
+                    <div class="form-group">
+                        <label for="del-reason">Pourquoi souhaitez-vous supprimer votre compte ?</label>
+                        <textarea id="del-reason" rows="4" maxlength="500" placeholder="Expliquez votre demande (10 caractères minimum)"></textarea>
+                    </div>
+                    <button type="submit" class="auth-btn danger">Envoyer ma demande de suppression</button>
+                </form>
+                <button type="button" id="del-cancel" class="generate-btn" hidden>Annuler ma demande</button>
+                <p class="auth-message" id="deletion-message" role="status"></p>
+            </section>
+
             <div class="profile-actions">
                 <a href="mes-commandes.html" class="auth-btn" style="text-align:center;text-decoration:none">Mes commandes</a>
                 <button type="button" id="profile-logout" class="generate-btn">Se déconnecter</button>
@@ -88,6 +132,7 @@
 
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/profil.js"></script>
     <script src="js/site.js" defer></script>
     <script src="js/consent.js" defer></script>
 </body>

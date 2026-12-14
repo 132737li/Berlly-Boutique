@@ -956,3 +956,18 @@ td {
 .notice-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .danger-button { background: #b3261e; color: #fff; border: 0; border-radius: 8px; padding: 13px 18px; font-size: 15px; cursor: pointer; }
 .notice-hint { font-size: 13px; color: #666; margin-top: 12px; }
+
+
+.promote-button { background: #e3f0fc; color: #12395e; }
+
+/* Utilisateurs et demandes de suppression : les boutons d'action passent à la ligne au lieu de déborder du tableau */
+#users-table .row-actions,
+#deletion-table .row-actions {
+    white-space: normal;
+    min-width: 230px;
+}
+
+#users-table .row-actions .action-button,
+#deletion-table .row-actions .action-button {
+    margin: 3px 6px 3px 0;
+}

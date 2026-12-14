@@ -81,8 +81,10 @@ function stub(file, exports) {
   require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };
 }
 
-const User = fakeModel({ unique: ['email', 'username'], defaults: { name: '', phone: '', photo: '', resetTokenHash: '', role: 'user', status: 'active', verifyAttempts: 0, warningsCount: 0 } });
+const User = fakeModel({ unique: ['email', 'username'], defaults: { name: '', phone: '', photo: '', resetTokenHash: '', role: 'user', status: 'active', verifyAttempts: 0, warningsCount: 0, tokenVersion: 0 } });
 const Notice = fakeModel({ defaults: { kind: 'info', orderNumber: '' } });
+const DeletionRequest = fakeModel({ defaults: { status: 'pending', decisionNote: '' } });
+const Review = fakeModel({ unique: ['orderNumber'], defaults: { status: 'published', comment: '' } });
 const Order = fakeModel({ unique: ['orderNumber'], defaults: { status: 'En attente', payment: '', transactionRef: '' } });
 Order.STATUSES = ['En attente', 'Confirmée', 'Expédiée', 'Livrée', 'Annulée'];
 
@@ -96,12 +98,35 @@ const mails = [];
 stub('models/User.js', User);
 stub('models/Order.js', Order);
 stub('models/Notice.js', Notice);
+stub('models/DeletionRequest.js', DeletionRequest);
+stub('models/Review.js', Review);
 stub('models/Product.js', Product);
 stub('models/ProductImage.js', ProductImage);
 stub('utils/mailer.js', { sendMail: async (mail) => { mails.push(mail); } });
 
-// Crée le compte administrateur à partir des variables d'environnement, comme au démarrage du vrai serveur
+// Crée le compte administrateur à partir des variables d'environnement, comme au démarrage du vrai serveur,
+// puis active sa double authentification (obligatoire pour l'admin) avec un secret de test connu.
+const ADMIN_TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
 const quiet = { log() {}, warn() {}, error() {} };
-const seedAdmin = () => require('../src/adminAccount').ensureAdminAccount(quiet);
 
-module.exports = { User, Order, Notice, Product, ProductImage, mails, seedAdmin };
+async function seedAdmin() {
+  const admin = await require('../src/adminAccount').ensureAdminAccount(quiet);
+  if (admin) {
+    const { encrypt } = require('../src/utils/secretbox');
+    admin.twoFactor = { enabled: true, secretEnc: encrypt(ADMIN_TOTP_SECRET), pendingEnc: '', backupHashes: [], lastStep: 0, failures: 0, lockUntil: null };
+  }
+  return admin;
+}
+
+// Connexion complète de l'administrateur (mot de passe + code de l'application) ; retourne son jeton de session
+async function loginAdmin(app, request, { username = 'patron', password = 'MotDePasseAdmin-2026' } = {}) {
+  const boss = User.store.find((u) => u.username === username);
+  if (boss && boss.twoFactor) boss.twoFactor = { ...boss.twoFactor, lastStep: 0, failures: 0, lockUntil: null };
+  const first = await request(app).post('/api/auth/login').send({ username, password });
+  if (!first.body.twoFactorRequired) return first.body.token;
+  const { codeAt } = require('../src/utils/totp');
+  const second = await request(app).post('/api/auth/2fa/login').send({ challenge: first.body.challenge, code: codeAt(ADMIN_TOTP_SECRET) });
+  return second.body.token;
+}
+
+module.exports = { User, Order, Notice, Product, ProductImage, DeletionRequest, Review, mails, seedAdmin, loginAdmin, ADMIN_TOTP_SECRET };

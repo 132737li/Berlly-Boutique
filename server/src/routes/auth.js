@@ -4,7 +4,8 @@ const bcrypt = require('bcryptjs');
 
 const config = require('../config');
 const User = require('../models/User');
-const { signToken, requireUser } = require('../middleware/auth');
+const { signToken, signSpecialToken, readSpecial, requireUser, requireUserOrSetup } = require('../middleware/auth');
+const twoFactor = require('../utils/twoFactor');
 const { authLimiter, verifyLimiter } = require('../middleware/limiters');
 const { requireHuman } = require('../utils/human');
 const { asyncHandler } = require('../middleware/errors');
@@ -20,7 +21,7 @@ const DUMMY_HASH = bcrypt.hashSync('mot-de-passe-factice', config.bcryptRounds);
 const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
 // Le jeton ne contient que l'identifiant : le rôle et le statut sont relus en base à chaque requête (voir middleware/auth.js)
 const sessionFor = (user) => ({
-  token: signToken({ sub: String(user._id) }, user.role === 'admin' ? '8h' : '7d'),
+  token: signToken({ sub: String(user._id), tv: user.tokenVersion || 0 }, user.role === 'admin' ? '8h' : '7d'),
   user: serializeUser(user),
 });
 
@@ -124,10 +125,141 @@ router.post('/login', authLimiter, asyncHandler(async (req, res) => {
     return res.status(403).json({ message: 'Ce compte est suspendu. Contactez Berlly Boutique.', code: 'ACCOUNT_SUSPENDED' });
   }
 
+  // Double authentification activée : le mot de passe ne suffit pas, il faut encore le code de l'application
+  if (twoFactor.isEnabled(user)) {
+    return res.json({ twoFactorRequired: true, challenge: signSpecialToken('2fa-login', user, '5m') });
+  }
+  // Administrateur sans double authentification : obligatoire, on lui ouvre uniquement la page d'activation
+  if (user.role === 'admin') {
+    return res.json({ twoFactorSetupRequired: true, setupToken: signSpecialToken('2fa-setup', user, '15m') });
+  }
+
   user.lastLoginAt = new Date();
   await user.save();
 
   res.json(sessionFor(user));
+}));
+
+/* ---------- Double authentification ---------- */
+const codeFrom = (body) => (isString(body && body.code) && body.code.length <= 24 ? body.code : '');
+
+router.post('/2fa/login', verifyLimiter, asyncHandler(async (req, res) => {
+  const payload = readSpecial(req.body && req.body.challenge, '2fa-login');
+  const user = payload && (await User.findById(payload.sub));
+  if (!user || (payload.tv || 0) !== (user.tokenVersion || 0)) {
+    return res.status(401).json({ message: 'Connexion expirée. Recommencez depuis le début.', code: 'TWOFA_EXPIRED' });
+  }
+  if (user.status === 'suspended') {
+    return res.status(403).json({ message: 'Ce compte est suspendu. Contactez Berlly Boutique.', code: 'ACCOUNT_SUSPENDED' });
+  }
+
+  const locked = twoFactor.lockedFor(user);
+  if (locked) return res.status(429).json({ message: `Trop d'essais. Réessayez dans ${locked} minute(s).`, code: 'TWOFA_LOCKED' });
+
+  const result = twoFactor.checkCode(user, codeFrom(req.body));
+  if (!result.ok) {
+    twoFactor.registerFailure(user);
+    await user.save();
+    return res.status(401).json({ message: 'Code incorrect.', code: 'TWOFA_INVALID' });
+  }
+
+  user.lastLoginAt = new Date();
+  await user.save();
+  res.json({ ...sessionFor(user), usedBackup: !!result.usedBackup, backupCodesLeft: twoFactor.backupCodesLeft(user) });
+}));
+
+// Étape 1 de l'activation : secret + QR code à scanner
+router.post('/2fa/setup', requireUserOrSetup, verifyLimiter, asyncHandler(async (req, res) => {
+  const user = req.user;
+  if (twoFactor.isEnabled(user)) return res.status(400).json({ message: 'La double authentification est déjà activée.' });
+
+  const setup = await twoFactor.startSetup(user);
+  await user.save();
+  res.json(setup);
+}));
+
+// Étape 2 : le code affiché par l'application confirme que tout fonctionne ; on remet alors les codes de secours (une seule fois)
+router.post('/2fa/enable', requireUserOrSetup, verifyLimiter, asyncHandler(async (req, res) => {
+  const user = req.user;
+  if (twoFactor.isEnabled(user)) return res.status(400).json({ message: 'La double authentification est déjà activée.' });
+
+  const locked = twoFactor.lockedFor(user);
+  if (locked) return res.status(429).json({ message: `Trop d'essais. Réessayez dans ${locked} minute(s).`, code: 'TWOFA_LOCKED' });
+
+  if (!twoFactor.checkCode(user, codeFrom(req.body), { pending: true }).ok) {
+    twoFactor.registerFailure(user);
+    await user.save();
+    return res.status(400).json({ message: 'Code incorrect. Vérifiez l\'heure de votre téléphone et réessayez.', code: 'TWOFA_INVALID' });
+  }
+
+  const backupCodes = twoFactor.activate(user);
+  if (req.viaSetup) user.lastLoginAt = new Date();
+  await user.save();
+
+  // Activation faite pendant la connexion de l'administrateur : on ouvre sa session maintenant
+  res.json(req.viaSetup ? { backupCodes, ...sessionFor(user) } : { backupCodes, user: serializeUser(user) });
+}));
+
+// Désactivation (impossible pour l'administrateur) : mot de passe + code
+router.post('/2fa/disable', requireUser, verifyLimiter, asyncHandler(async (req, res) => {
+  const user = req.user;
+  if (user.role === 'admin') return res.status(403).json({ message: 'La double authentification est obligatoire pour l\'administrateur.' });
+  if (!twoFactor.isEnabled(user)) return res.status(400).json({ message: 'La double authentification n\'est pas activée.' });
+
+  const locked = twoFactor.lockedFor(user);
+  if (locked) return res.status(429).json({ message: `Trop d'essais. Réessayez dans ${locked} minute(s).`, code: 'TWOFA_LOCKED' });
+
+  const passwordOk = isString(req.body && req.body.password) && await bcrypt.compare(req.body.password, user.passwordHash);
+  if (!passwordOk || !twoFactor.checkCode(user, codeFrom(req.body)).ok) {
+    twoFactor.registerFailure(user);
+    await user.save();
+    return res.status(401).json({ message: 'Mot de passe ou code incorrect.' });
+  }
+
+  twoFactor.reset(user);
+  user.tokenVersion = (user.tokenVersion || 0) + 1;
+  await user.save();
+  res.json(sessionFor(user));
+}));
+
+router.post('/2fa/backup-codes', requireUser, verifyLimiter, asyncHandler(async (req, res) => {
+  const user = req.user;
+  if (!twoFactor.isEnabled(user)) return res.status(400).json({ message: 'Activez d\'abord la double authentification.' });
+
+  const passwordOk = isString(req.body && req.body.password) && await bcrypt.compare(req.body.password, user.passwordHash);
+  if (!passwordOk || !twoFactor.checkCode(user, codeFrom(req.body)).ok) {
+    twoFactor.registerFailure(user);
+    await user.save();
+    return res.status(401).json({ message: 'Mot de passe ou code incorrect.' });
+  }
+
+  const backupCodes = twoFactor.regenerateBackupCodes(user);
+  await user.save();
+  res.json({ backupCodes });
+}));
+
+/* ---------- Changer son mot de passe ---------- */
+router.post('/change-password', requireUser, authLimiter, asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  const user = req.user;
+
+  if (!isString(currentPassword) || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    return res.status(401).json({ message: 'Le mot de passe actuel est incorrect.' });
+  }
+  if (!validPassword(newPassword)) return res.status(400).json({ message: 'Le nouveau mot de passe doit contenir au moins 8 caractères.' });
+  if (newPassword === currentPassword) return res.status(400).json({ message: 'Choisissez un mot de passe différent de l\'actuel.' });
+
+  user.passwordHash = await bcrypt.hash(newPassword, config.bcryptRounds);
+  user.tokenVersion = (user.tokenVersion || 0) + 1; // déconnecte tous les autres appareils
+  await user.save();
+
+  sendMail({
+    to: user.email,
+    subject: 'Votre mot de passe Berlly Boutique a été modifié',
+    text: `Bonjour ${user.name || ''},\n\nLe mot de passe de votre compte vient d'être modifié. Si ce n'est pas vous, utilisez « Mot de passe oublié » sans attendre et contactez-nous sur WhatsApp : +257 67 52 97 51.\n\nBerlly Boutique`,
+  }).catch((err) => console.error("Envoi de l'alerte de changement de mot de passe impossible :", err.message));
+
+  res.json(sessionFor(user)); // nouvelle session pour cet appareil
 }));
 
 /* ---------- Mon profil ---------- */
@@ -259,6 +391,7 @@ router.post('/reset-password', authLimiter, asyncHandler(async (req, res) => {
   user.resetTokenExpires = undefined;
   // Avoir reçu le lien sur sa boîte mail prouve qu'elle appartient bien à la personne
   user.emailVerified = true;
+  user.tokenVersion = (user.tokenVersion || 0) + 1; // toutes les anciennes sessions sont coupées
   await user.save();
 
   res.json({ message: 'Mot de passe modifié avec succès.' });

@@ -50,6 +50,22 @@ const userSchema = new mongoose.Schema(
     warningsCount: { type: Number, default: 0 },
 
     lastLoginAt: { type: Date },
+
+    // Augmenté à chaque changement de mot de passe ou de réglage de sécurité : coupe toutes les anciennes sessions
+    tokenVersion: { type: Number, default: 0 },
+    // Date à laquelle le propriétaire a promu ce compte administrateur (absente pour le compte du propriétaire)
+    promotedAt: { type: Date },
+
+    // Double authentification (application d'authentification). Le secret est chiffré (voir utils/secretbox.js)
+    twoFactor: {
+      enabled: { type: Boolean, default: false },
+      secretEnc: { type: String, default: '' },
+      pendingEnc: { type: String, default: '' },
+      backupHashes: { type: [String], default: [] },
+      lastStep: { type: Number, default: 0 },
+      failures: { type: Number, default: 0 },
+      lockUntil: { type: Date },
+    },
   },
   { timestamps: true }
 );

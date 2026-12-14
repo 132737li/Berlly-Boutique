@@ -39,6 +39,7 @@ function imageSrc(path) {
 }
 
 function handleError(err) {
+    if (err.code === "TWOFA_REQUIRED") { API.logout(); window.location.href = "../connexion.html"; return; }
     if (err.status === 401 || err.status === 403) {
         window.location.href = "index.html";
         return;

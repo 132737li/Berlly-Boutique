@@ -45,7 +45,8 @@
   async function request(path, options) {
     options = options || {};
     // Un seul compte et une seule session : l'administrateur est un utilisateur dont le rôle est « admin » (vérifié par le serveur)
-    var token = read(localStorage, TOKEN_KEY);
+    var token = options.token || read(localStorage, TOKEN_KEY);
+    if (options.token) options.keepSession = true; // jeton limité : une erreur ne doit pas déconnecter la vraie session
 
     var headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
@@ -100,10 +101,77 @@
     },
 
     // Connexion : nom d'utilisateur + mot de passe (l'e-mail ne sert qu'à récupérer le mot de passe)
+    // Retourne l'utilisateur, ou { twoFactorRequired, challenge } / { twoFactorSetupRequired, setupToken } si une étape manque
     login: async function (username, password) {
       var data = await request('/auth/login', { method: 'POST', body: { username: username, password: password }, keepSession: true });
+      if (data.twoFactorRequired) return { twoFactorRequired: true, challenge: data.challenge };
+      if (data.twoFactorSetupRequired) return { twoFactorSetupRequired: true, setupToken: data.setupToken };
       setSession(data);
       return data.user;
+    },
+
+    // 2e étape de la connexion : code de l'application d'authentification (ou code de secours)
+    loginTwoFactor: async function (challenge, code) {
+      var data = await request('/auth/2fa/login', { method: 'POST', body: { challenge: challenge, code: code }, keepSession: true });
+      setSession(data);
+      return data;
+    },
+
+    /* --- Double authentification (setupToken : uniquement pour l'administrateur qui doit l'activer pendant sa connexion) --- */
+    twoFactorSetup: function (setupToken) {
+      return request('/auth/2fa/setup', { method: 'POST', token: setupToken });
+    },
+
+    twoFactorEnable: async function (code, setupToken) {
+      var data = await request('/auth/2fa/enable', { method: 'POST', body: { code: code }, token: setupToken });
+      if (data.token) setSession(data);                              // activation faite pendant la connexion : session ouverte
+      else if (data.user) write(localStorage, USER_KEY, JSON.stringify(data.user));
+      return data;
+    },
+
+    twoFactorDisable: async function (password, code) {
+      var data = await request('/auth/2fa/disable', { method: 'POST', body: { password: password, code: code } });
+      setSession(data);
+      return data.user;
+    },
+
+    newBackupCodes: function (password, code) {
+      return request('/auth/2fa/backup-codes', { method: 'POST', body: { password: password, code: code } });
+    },
+
+    changePassword: async function (currentPassword, newPassword) {
+      var data = await request('/auth/change-password', { method: 'POST', body: { currentPassword: currentPassword, newPassword: newPassword } });
+      setSession(data); // nouvelle session pour cet appareil, les autres sont déconnectés
+      return data.user;
+    },
+
+    /* --- Suppression de compte : demande, puis accord de l'administrateur --- */
+    deletionStatus: async function () {
+      var data = await request('/account/deletion');
+      return data.request;
+    },
+
+    requestDeletion: async function (reason) {
+      var data = await request('/account/deletion', { method: 'POST', body: { reason: reason } });
+      return data.request;
+    },
+
+    cancelDeletion: function () {
+      return request('/account/deletion', { method: 'DELETE' });
+    },
+
+    /* --- Avis des clients --- */
+    reviews: function () {
+      return request('/reviews', { keepSession: true });
+    },
+
+    reviewOrder: function (orderId) {
+      return request('/reviews/order/' + encodeURIComponent(orderId));
+    },
+
+    submitReview: async function (orderId, rating, comment) {
+      var data = await request('/reviews', { method: 'POST', body: { orderId: orderId, rating: rating, comment: comment } });
+      return data.review;
     },
 
     logout: function () { clearSession(); },
@@ -240,13 +308,39 @@
         return request('/admin/products/' + encodeURIComponent(id), { method: 'DELETE' });
       },
 
+      /* --- Demandes de suppression de compte --- */
+      deletionRequests: async function () {
+        var data = await request('/admin/deletion-requests');
+        return data.requests;
+      },
+
+      // decision : 'approve' | 'reject'
+      decideDeletion: async function (id, decision, note) {
+        var data = await request('/admin/deletion-requests/' + encodeURIComponent(id), { method: 'PATCH', body: { decision: decision, note: note || '' } });
+        return data.request;
+      },
+
+      /* --- Avis (modération) --- */
+      reviews: async function () {
+        var data = await request('/admin/reviews');
+        return data.reviews;
+      },
+
+      setReviewStatus: function (id, status) {
+        return request('/admin/reviews/' + encodeURIComponent(id), { method: 'PATCH', body: { status: status } });
+      },
+
+      deleteReview: function (id) {
+        return request('/admin/reviews/' + encodeURIComponent(id), { method: 'DELETE' });
+      },
+
       /* --- Utilisateurs --- */
       users: async function () {
         var data = await request('/admin/users');
         return data.users;
       },
 
-      // fields : { status: 'active' | 'suspended' } ou { emailVerified: true }
+      // fields : { status: 'active' | 'suspended' }, { emailVerified: true }, { role: 'admin' | 'user' } (propriétaire) ou { resetTwoFactor: true }
       updateUser: async function (id, fields) {
         var data = await request('/admin/users/' + encodeURIComponent(id), { method: 'PATCH', body: fields });
         return data.user;

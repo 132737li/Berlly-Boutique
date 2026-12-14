@@ -2,7 +2,7 @@ const { test, describe, before } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 
-const { User, Order, mails, seedAdmin } = require('../support/setup');
+const { User, Order, mails, seedAdmin, loginAdmin } = require('../support/setup');
 const { createApp } = require('../src/app');
 
 const app = createApp();
@@ -132,7 +132,9 @@ describe('Compte administrateur (variables d\'environnement)', () => {
       await seedAdmin();
       assert.equal(User.store.filter((u) => u.role === 'admin').length, 1);
       assert.equal((await request(app).post('/api/auth/login').send({ username: 'patron', password: 'MotDePasseAdmin-2026' })).status, 401);
-      assert.equal((await request(app).post('/api/auth/login').send({ username: 'patron', password: 'AutreMotDePasse-2027' })).status, 200);
+      const relog = await request(app).post('/api/auth/login').send({ username: 'patron', password: 'AutreMotDePasse-2027' });
+      assert.equal(relog.status, 200);
+      assert.equal(relog.body.twoFactorRequired, true);
     } finally {
       config.adminPasswordHash = old;
       await seedAdmin();
@@ -177,7 +179,7 @@ describe('Gestion des utilisateurs par l\'administrateur', () => {
   let admin, clientId, clientToken;
 
   test('liste : statuts, vérification et nombre de commandes ; jamais de hash ni de photo', async () => {
-    admin = (await request(app).post('/api/auth/login').send({ username: 'patron', password: 'MotDePasseAdmin-2026' })).body.token;
+    admin = await loginAdmin(app, request);
     const created = await register('gerable', 'gerable@gmail.com');
     clientToken = created.body.token;
     clientId = created.body.user.id;

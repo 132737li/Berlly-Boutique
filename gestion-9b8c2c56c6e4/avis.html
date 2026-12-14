@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Berlly Boutique - Avis</title>
+
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="../css/icons.css">
+</head>
+
+<body>
+
+    <div class="admin-layout">
+
+        <aside class="sidebar">
+
+            <div class="admin-logo">
+                <i class="fa-solid fa-store"></i>
+                <span>Berlly Boutique</span>
+            </div>
+
+            <nav>
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Tableau de bord
+                </a>
+
+                <a href="commandes.html">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Commandes
+                </a>
+
+                <a href="produits.html">
+                    <i class="fa-solid fa-box"></i>
+                    Produits
+                </a>
+
+                <a href="utilisateurs.html">
+                    <i class="fa-solid fa-user"></i>
+                    Utilisateurs
+                </a>
+
+                <a href="avis.html" class="active">
+                    <i class="fa-solid fa-message"></i>
+                    Avis
+                </a>
+
+                <a href="../index.html">
+                    <i class="fa-solid fa-globe"></i>
+                    Voir le site
+                </a>
+
+                <button id="logout-button" class="logout-button">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Déconnexion
+                </button>
+            </nav>
+
+        </aside>
+
+
+        <main class="admin-main">
+
+            <header class="admin-header">
+                <h1>Avis des clients</h1>
+                <p>Notes et commentaires laissés après livraison. Vous pouvez masquer ou supprimer un avis.</p>
+            </header>
+
+            <section class="stats">
+                <div class="stat-card"><div><h3 id="reviews-average">-</h3><p>Note moyenne (publiés)</p></div></div>
+                <div class="stat-card"><div><h3 id="reviews-published">0</h3><p>Publiés</p></div></div>
+                <div class="stat-card"><div><h3 id="reviews-hidden">0</h3><p>Masqués</p></div></div>
+            </section>
+
+            <section class="admin-section">
+
+                <p id="reviews-message" class="form-message" role="status"></p>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Client</th>
+                                <th>Commande</th>
+                                <th>Note</th>
+                                <th>Commentaire</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reviews-table">
+                            <tr><td colspan="7">Chargement...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/mobile.js"></script>
+    <script src="js/avis.js"></script>
+
+</body>
+
+</html>

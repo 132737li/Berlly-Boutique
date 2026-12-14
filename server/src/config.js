@@ -32,6 +32,13 @@ module.exports = {
   adminEmail: (env.ADMIN_EMAIL || '').trim().toLowerCase(),
   adminName: (env.ADMIN_NAME || 'Administrateur').trim(),
   adminAreaPath: (env.ADMIN_AREA_PATH || 'gestion-9b8c2c56c6e4/index.html').trim(),
+  // Clé qui chiffre les secrets de la double authentification en base. À définir séparément de JWT_SECRET (sinon changer
+  // JWT_SECRET rendrait ces secrets illisibles) : TWOFA_ENC_KEY dans Render.
+  twoFactorKey: env.TWOFA_ENC_KEY || jwtSecret,
+  // Adresse qui reçoit un e-mail à chaque nouvelle commande (par défaut : l'e-mail de l'administrateur)
+  orderNotifyEmail: (env.ORDER_NOTIFY_EMAIL || env.ADMIN_EMAIL || '').trim().toLowerCase(),
+  // Secours : si l'administrateur perd son téléphone, ADMIN_RESET_2FA=true (puis redémarrage) lui permet de reconfigurer sa double authentification
+  adminResetTwoFactor: env.ADMIN_RESET_2FA === 'true',
   adminPasswordHash: env.ADMIN_PASSWORD_HASH || '',
   rateLimitMax: Number(env.RATE_LIMIT_MAX) || 20,
   orderRateLimitMax: Number(env.ORDER_RATE_LIMIT_MAX) || 10,

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sécurité du compte | Berlly Boutique</title>
+    <meta name="description" content="Activez la double authentification pour protéger votre compte Berlly Boutique.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/securite.html">
+    <meta name="theme-color" content="#c2185b">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card security-card">
+            <div class="auth-logo">
+                <h1>Berlly Boutique</h1>
+                <p>Sécurité du compte</p>
+            </div>
+
+            <h2>Double authentification</h2>
+            <p class="auth-message" id="sec-message" role="status"></p>
+
+            <!-- Compte administrateur : activation obligatoire pendant la connexion -->
+            <p id="sec-required" class="twofa-banner" hidden>
+                <strong>Obligatoire pour le compte administrateur.</strong> Activez la double authentification pour terminer votre connexion.
+            </p>
+
+            <!-- ÉTAT : non activée -->
+            <section id="sec-off" hidden>
+                <p>Avec la double authentification, un mot de passe volé ne suffit plus : il faut aussi le code à 6 chiffres affiché sur <strong>votre téléphone</strong>.</p>
+                <button type="button" id="sec-start" class="auth-btn">Activer la double authentification</button>
+            </section>
+
+            <!-- ÉTAPE : QR code + code de confirmation -->
+            <section id="sec-qr" hidden>
+                <ol class="twofa-steps">
+                    <li>Installez une application d'authentification sur votre téléphone : <em>Google Authenticator</em>, <em>Microsoft Authenticator</em> ou <em>Authy</em>.</li>
+                    <li>Dans l'application, choisissez « Ajouter un compte » puis <strong>scannez ce QR code</strong> :</li>
+                </ol>
+                <div class="qr-box"><img id="sec-qr-img" alt="QR code à scanner avec l'application d'authentification" width="220" height="220"></div>
+                <p class="profile-note">Vous ne pouvez pas scanner ? Saisissez cette clé dans l'application :</p>
+                <p><code id="sec-secret" class="secret-key"></code></p>
+                <ol class="twofa-steps" start="3">
+                    <li>Saisissez ci-dessous le code à 6 chiffres affiché par l'application :</li>
+                </ol>
+                <form id="sec-enable-form" novalidate>
+                    <div class="form-group">
+                        <label for="sec-code">Code à 6 chiffres</label>
+                        <input type="text" id="sec-code" inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="123456"
+                            style="letter-spacing:6px;font-size:22px;text-align:center" required>
+                    </div>
+                    <button type="submit" class="auth-btn">Confirmer et activer</button>
+                </form>
+            </section>
+
+            <!-- ÉTAPE : codes de secours (affichés une seule fois) -->
+            <section id="sec-backup" hidden>
+                <p class="twofa-banner"><strong>Double authentification activée.</strong> Notez maintenant vos codes de secours : ils ne seront <strong>plus jamais affichés</strong>.</p>
+                <p>Si vous perdez votre téléphone, chaque code vous permet de vous connecter <strong>une seule fois</strong>. Gardez-les dans un endroit sûr (pas sur le même téléphone).</p>
+                <ul id="sec-codes" class="backup-codes"></ul>
+                <p class="backup-actions">
+                    <button type="button" id="sec-copy" class="generate-btn">Copier</button>
+                    <button type="button" id="sec-download" class="generate-btn">Télécharger (.txt)</button>
+                </p>
+                <label class="terms"><input type="checkbox" id="sec-noted"> <span>J'ai noté mes codes de secours dans un endroit sûr.</span></label>
+                <button type="button" id="sec-continue" class="auth-btn" disabled>Continuer</button>
+            </section>
+
+            <!-- ÉTAT : activée -->
+            <section id="sec-on" hidden>
+                <p class="twofa-banner is-ok"><strong>✓ La double authentification est activée</strong> sur votre compte.</p>
+
+                <h3>Nouveaux codes de secours</h3>
+                <p class="profile-note">Génère 8 nouveaux codes et annule les anciens. Mot de passe et code actuel requis.</p>
+                <form id="sec-codes-form" novalidate>
+                    <div class="form-group"><label for="codes-password">Mot de passe</label><input type="password" id="codes-password" autocomplete="current-password" required></div>
+                    <div class="form-group"><label for="codes-code">Code de l'application</label><input type="text" id="codes-code" inputmode="numeric" maxlength="24" autocomplete="one-time-code" required></div>
+                    <button type="submit" class="auth-btn">Générer de nouveaux codes</button>
+                </form>
+
+                <div id="sec-disable-block">
+                    <h3>Désactiver</h3>
+                    <p class="profile-note">Votre compte sera moins protégé. Mot de passe et code requis.</p>
+                    <form id="sec-disable-form" novalidate>
+                        <div class="form-group"><label for="off-password">Mot de passe</label><input type="password" id="off-password" autocomplete="current-password" required></div>
+                        <div class="form-group"><label for="off-code">Code de l'application</label><input type="text" id="off-code" inputmode="numeric" maxlength="24" autocomplete="one-time-code" required></div>
+                        <button type="submit" class="auth-btn danger">Désactiver la double authentification</button>
+                    </form>
+                </div>
+            </section>
+
+            <div class="auth-footer">
+                <p><a href="profil.html" id="sec-back">← Retour à mon profil</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/securite.js"></script>
+    <script src="js/site.js" defer></script>
+    <script src="js/consent.js" defer></script>
+</body>
+</html>

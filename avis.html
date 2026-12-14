@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donner mon avis | Berlly Boutique</title>
+    <meta name="description" content="Notez votre commande de 1 à 5 étoiles et laissez un commentaire.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/avis.html">
+    <meta name="theme-color" content="#c2185b">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <h1>Berlly Boutique</h1>
+                <p>Votre avis compte</p>
+            </div>
+
+            <p class="auth-message" id="review-message" role="status">Chargement…</p>
+
+            <section id="review-form-box" hidden>
+                <h2>Comment s'est passée votre commande ?</h2>
+                <p id="review-order" class="profile-note"></p>
+
+                <form id="review-form" novalidate>
+                    <fieldset class="stars">
+                        <legend>Votre note</legend>
+                        <div class="stars-row" role="radiogroup" aria-label="Note de 1 à 5 étoiles">
+                            <input type="radio" name="rating" id="star5" value="5"><label for="star5" title="5 étoiles : excellent"><span class="sr">5 étoiles</span>★</label>
+                            <input type="radio" name="rating" id="star4" value="4"><label for="star4" title="4 étoiles : très bien"><span class="sr">4 étoiles</span>★</label>
+                            <input type="radio" name="rating" id="star3" value="3"><label for="star3" title="3 étoiles : correct"><span class="sr">3 étoiles</span>★</label>
+                            <input type="radio" name="rating" id="star2" value="2"><label for="star2" title="2 étoiles : décevant"><span class="sr">2 étoiles</span>★</label>
+                            <input type="radio" name="rating" id="star1" value="1"><label for="star1" title="1 étoile : mauvais"><span class="sr">1 étoile</span>★</label>
+                        </div>
+                        <p id="rating-text" class="profile-note" aria-live="polite">Touchez les étoiles pour noter.</p>
+                    </fieldset>
+
+                    <div class="form-group">
+                        <label for="review-comment">Votre commentaire (facultatif)</label>
+                        <textarea id="review-comment" rows="5" maxlength="1000" placeholder="Qualité des produits, livraison, accueil..."></textarea>
+                        <small><span id="review-count">0</span>/1000</small>
+                    </div>
+
+                    <p class="profile-note">Votre avis sera affiché sur le site avec votre prénom et l'initiale de votre nom (ex : « Marie K. »).</p>
+                    <button type="submit" class="auth-btn">Publier mon avis</button>
+                </form>
+            </section>
+
+            <section id="review-done" hidden>
+                <h2>Merci pour votre avis !</h2>
+                <p class="stars-display" id="review-done-stars" aria-label=""></p>
+                <p id="review-done-comment" class="review-quote"></p>
+            </section>
+
+            <div class="auth-footer">
+                <p><a href="mes-commandes.html">Mes commandes</a> · <a href="index.html">← Retour à la boutique</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/avis.js"></script>
+    <script src="js/site.js" defer></script>
+    <script src="js/consent.js" defer></script>
+</body>
+</html>

@@ -2,7 +2,7 @@ const { test, describe, before } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 
-const { User, Order, mails, seedAdmin } = require('../support/setup');
+const { User, Order, mails, seedAdmin, loginAdmin } = require('../support/setup');
 const { createApp } = require('../src/app');
 
 const app = createApp();
@@ -320,14 +320,27 @@ describe('Commandes', () => {
 describe('Administration', () => {
   let admin, userToken, orderId;
 
-  test('connexion admin : refus puis succès (même formulaire que les clients)', async () => {
+  test('connexion admin : mot de passe PUIS code de l\'application (obligatoire), même formulaire que les clients', async () => {
     assert.equal((await request(app).post('/api/auth/login').send({ username: 'patron', password: 'mauvais' })).status, 401);
-    const ok = await request(app).post('/api/auth/login').send({ username: 'patron', password: 'MotDePasseAdmin-2026' });
+
+    const step1 = await request(app).post('/api/auth/login').send({ username: 'patron', password: 'MotDePasseAdmin-2026' });
+    assert.equal(step1.status, 200);
+    assert.equal(step1.body.twoFactorRequired, true);
+    assert.equal(step1.body.token, undefined, 'aucune session avant le code');
+
+    const wrong = await request(app).post('/api/auth/2fa/login').send({ challenge: step1.body.challenge, code: '000000' });
+    assert.equal(wrong.status, 401);
+
+    const { codeAt } = require('../src/utils/totp');
+    const { ADMIN_TOTP_SECRET } = require('../support/setup');
+    const ok = await request(app).post('/api/auth/2fa/login').send({ challenge: step1.body.challenge, code: codeAt(ADMIN_TOTP_SECRET) });
     assert.equal(ok.status, 200);
     assert.equal(ok.body.user.role, 'admin');
     assert.equal(ok.body.user.name, 'Berlly Boss');
     assert.equal(ok.body.user.adminPath, 'gestion-9b8c2c56c6e4/index.html');
-    admin = ok.body.token;
+    assert.equal(ok.body.user.owner, true);
+
+    admin = await loginAdmin(app, request);
     userToken = (await request(app).post('/api/auth/login').send({ username: 'leonx', password: 'NouveauMotDePasse-1' })).body.token;
   });
 

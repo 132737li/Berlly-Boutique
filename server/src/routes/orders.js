@@ -1,4 +1,6 @@
 const crypto = require('crypto');
+const config = require('../config');
+const { sendMail } = require('../utils/mailer');
 const express = require('express');
 
 const Order = require('../models/Order');
@@ -50,6 +52,34 @@ async function normalizeCart(raw) {
 }
 
 const newOrderNumber = () => `CMD-${Date.now()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+
+
+const fbu = (n) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} FBu`;
+
+// Prévient la boutique à chaque nouvelle commande (en arrière-plan : n'empêche jamais le client de commander)
+function notifyNewOrder(order, user) {
+  if (!config.orderNotifyEmail) return;
+
+  const lines = order.cart.map((i) => `- ${i.name} x${i.quantity} = ${fbu(i.price * i.quantity)}`).join('\n');
+  const adminPage = config.clientUrl ? `${config.clientUrl}/${config.adminAreaPath.replace(/[^/]*$/, '')}commandes.html` : '';
+
+  sendMail({
+    to: config.orderNotifyEmail,
+    subject: `Nouvelle commande ${order.orderNumber} - ${fbu(order.total)}`,
+    text:
+      `Une nouvelle commande vient d'être enregistrée sur Berlly Boutique.\n\n` +
+      `Commande : ${order.orderNumber}\n` +
+      `Client : ${order.name} (@${user.username})\n` +
+      `Téléphone : ${order.phone}\n` +
+      `E-mail : ${order.email}\n` +
+      `Adresse : ${order.address}\n\n` +
+      `Produits :\n${lines}\n\n` +
+      `Total : ${fbu(order.total)}\n` +
+      `Paiement : ${order.payment}${order.transactionRef ? ` (code ${order.transactionRef})` : ''}\n` +
+      (adminPage ? `\nVoir et traiter la commande : ${adminPage}\n` : '') +
+      `\nPensez à vérifier le paiement avant de confirmer.`,
+  }).catch((err) => console.error("Notification de nouvelle commande impossible :", err.message));
+}
 
 /* ---------- Passer une commande ---------- */
 router.post('/', requireUser, orderLimiter, asyncHandler(async (req, res) => {
@@ -106,6 +136,8 @@ router.post('/', requireUser, orderLimiter, asyncHandler(async (req, res) => {
     }
   }
   if (!order) throw new Error('Impossible de générer un numéro de commande');
+
+  notifyNewOrder(order, user);
 
   res.status(201).json({ order: serializeOrder(order) });
 }));

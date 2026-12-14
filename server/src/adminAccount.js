@@ -4,6 +4,7 @@
 // Changer le hash dans Render puis redémarrer = changer le mot de passe de l'admin.
 const config = require('./config');
 const User = require('./models/User');
+const twoFactor = require('./utils/twoFactor');
 
 const BCRYPT_RE = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
 
@@ -19,10 +20,13 @@ async function ensureAdminAccount(log = console) {
     return null;
   }
 
-  // Un seul administrateur : tout autre compte admin est rétrogradé
+  // Seuls le propriétaire (ce compte) et les administrateurs qu'il a promus depuis l'admin (promotedAt) gardent le rôle :
+  // tout autre compte admin trouvé en base (ancien propriétaire, modification manuelle) est rétrogradé
   for (const other of await User.find({ role: 'admin' })) {
-    if (other.username !== username || other.email !== email) {
+    const isOwnerAccount = other.username === username && other.email === email;
+    if (!isOwnerAccount && !other.promotedAt) {
       other.role = 'user';
+      other.tokenVersion = (other.tokenVersion || 0) + 1;
       await other.save();
     }
   }
@@ -49,6 +53,12 @@ async function ensureAdminAccount(log = console) {
     admin.role = 'admin';
     admin.status = 'active';
     admin.emailVerified = true;
+    if (config.adminResetTwoFactor) {
+      // Secours : l'administrateur a perdu son téléphone. Il devra reconfigurer la double authentification à sa prochaine connexion.
+      twoFactor.reset(admin);
+      admin.tokenVersion = (admin.tokenVersion || 0) + 1;
+      log.warn('ADMIN_RESET_2FA=true : double authentification de l\'administrateur réinitialisée. Retirez cette variable de Render.');
+    }
     await admin.save();
   }
   return admin;

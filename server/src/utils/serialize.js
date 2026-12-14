@@ -2,6 +2,8 @@
 // Les noms de champs (id, date, cart...) sont ceux que ton site utilise déjà.
 
 const config = require('../config');
+const twoFactor = require('./twoFactor');
+const { isOwner } = require('./owner');
 
 // Utilisateur « côté client » : ce que le site garde dans le navigateur.
 // L'adresse de l'espace admin n'est donnée qu'à l'administrateur (elle n'apparaît dans aucun fichier public).
@@ -15,9 +17,13 @@ function serializeUser(u) {
     photo: u.photo || '',
     role: u.role === 'admin' ? 'admin' : 'user',
     emailVerified: u.emailVerified !== false,
+    twoFactorEnabled: twoFactor.isEnabled(u),
     createdAt: u.createdAt,
   };
-  if (out.role === 'admin') out.adminPath = config.adminAreaPath;
+  if (out.role === 'admin') {
+    out.adminPath = config.adminAreaPath;
+    out.owner = isOwner(u);
+  }
   return out;
 }
 
@@ -35,6 +41,8 @@ function serializeAdminUser(u, ordersCount = 0) {
     createdAt: u.createdAt,
     lastLoginAt: u.lastLoginAt || null,
     warningsCount: u.warningsCount || 0,
+    twoFactorEnabled: twoFactor.isEnabled(u),
+    owner: isOwner(u),
     ordersCount,
   };
 }
@@ -59,7 +67,7 @@ function serializeOrder(o) {
 function serializeNotice(n) {
   return {
     id: String(n._id),
-    kind: n.kind === 'warning' ? 'warning' : 'info',
+    kind: n.kind === 'warning' || n.kind === 'review' ? n.kind : 'info',
     message: n.message,
     orderId: n.orderNumber || '',
     createdAt: n.createdAt,

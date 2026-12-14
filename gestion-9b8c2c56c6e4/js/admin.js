@@ -24,6 +24,7 @@ async function refreshOrders() {
     try {
         ordersData = await API.admin.orders();
     } catch (err) {
+        if (err.code === "TWOFA_REQUIRED") { API.logout(); window.location.href = "../connexion.html"; return; }
         if (err.status === 401 || err.status === 403) {
             window.location.href = "index.html";
             return false;

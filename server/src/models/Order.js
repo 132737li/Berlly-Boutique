@@ -26,6 +26,8 @@ const orderSchema = new mongoose.Schema(
     payment: { type: String, default: '', maxlength: 80 },
     transactionRef: { type: String, default: '', maxlength: 80 },
     status: { type: String, enum: STATUSES, default: 'En attente' },
+    // Date d'envoi de la demande d'avis (une seule fois par commande, à la livraison)
+    reviewRequestedAt: { type: Date },
   },
   { timestamps: true }
 );

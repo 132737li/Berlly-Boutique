@@ -213,3 +213,158 @@ body.consent-open .whatsapp-cta { display: none; }
 }
 
 .human-refresh:hover { background: #fbe3ec; transform: none; }
+
+
+/* ===== Demande d'avis dans les bandeaux ===== */
+.notice-review { background: #fff8e1; color: #5c4400; border-bottom: 2px solid #f9a825; }
+
+.notice-link {
+    flex: none;
+    padding: 8px 14px;
+    background: #c2185b;
+    color: #fff;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.notice-link:hover { background: #a3154b; }
+
+/* ===== Double authentification, mot de passe, suppression de compte (pages auth) ===== */
+.twofa-help { font-size: 14px; color: #444; margin-bottom: 12px; line-height: 1.5; }
+.twofa-alt { text-align: center; margin: 4px 0 12px; font-size: 14px; }
+
+.link-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #a3154b;
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.link-btn:hover { transform: none; opacity: 0.85; }
+
+.security-card { max-width: 520px; }
+
+.twofa-banner {
+    padding: 12px 14px;
+    background: #fff3cd;
+    color: #5c4400;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 10px 0;
+}
+
+.twofa-banner.is-ok { background: #e3f6e8; color: #14532d; }
+
+.twofa-steps { padding-left: 20px; margin: 10px 0; font-size: 14px; line-height: 1.6; color: #333; }
+
+.qr-box { display: flex; justify-content: center; padding: 10px; background: #fff; border: 1px solid #eee; border-radius: 12px; margin: 10px 0; }
+.qr-box img { width: 220px; height: 220px; max-width: 100%; }
+
+.secret-key {
+    display: block;
+    padding: 10px 12px;
+    background: #f3f3f3;
+    border-radius: 8px;
+    font-size: 16px;
+    letter-spacing: 1px;
+    word-break: break-all;
+    text-align: center;
+    user-select: all;
+}
+
+.backup-codes {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 0;
+    margin: 12px 0;
+}
+
+.backup-codes li {
+    padding: 10px;
+    background: #f3f3f3;
+    border-radius: 8px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 16px;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.backup-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+.profile-section { margin-top: 26px; padding-top: 18px; border-top: 1px solid #eee; }
+.profile-section h3 { font-size: 18px; margin-bottom: 8px; color: #a3154b; }
+.profile-section h4 { font-size: 15px; margin: 18px 0 8px; }
+.profile-note { font-size: 13px; color: #555; line-height: 1.5; margin: 4px 0 10px; }
+
+.auth-btn.danger { background: #b3261e; }
+.auth-btn.danger:hover { background: #8c1d18; }
+
+.deletion-status { padding: 12px 14px; border-radius: 10px; background: #eef3f8; color: #1f3a52; font-size: 14px; margin-bottom: 10px; }
+.deletion-status.is-pending { background: #fff3cd; color: #5c4400; }
+.deletion-status.is-rejected { background: #fde8e6; color: #7a1a12; }
+.deletion-status p { margin-top: 6px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ===== Notation par étoiles (avis.html) ===== */
+.stars { border: 0; padding: 0; margin: 12px 0; text-align: center; }
+.stars legend { font-weight: bold; margin-bottom: 8px; }
+
+.stars-row { display: inline-flex; flex-direction: row-reverse; gap: 4px; }
+.stars-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+.stars-row label {
+    font-size: 44px;
+    line-height: 1;
+    color: #cfcfcf;
+    cursor: pointer;
+    transition: color 0.15s ease, transform 0.1s ease;
+}
+
+.stars-row label:hover,
+.stars-row label:hover ~ label,
+.stars-row input:checked ~ label { color: #f5a623; }
+
+.stars-row label:hover { transform: scale(1.12); }
+.stars-row input:focus-visible + label { outline: 3px solid #1565c0; border-radius: 6px; }
+
+.stars-display { font-size: 32px; color: #f5a623; text-align: center; letter-spacing: 3px; }
+.review-quote { text-align: center; font-style: italic; color: #444; margin: 10px 0; }
+
+/* ===== Avis clients sur l'accueil ===== */
+.reviews-section { max-width: 1100px; margin: 0 auto; padding: 50px 20px; text-align: center; }
+.reviews-section h2 { margin-bottom: 8px; }
+.reviews-summary { color: #444; margin-bottom: 24px; }
+.reviews-stars { color: #f5a623; font-size: 22px; letter-spacing: 2px; }
+
+.reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; text-align: left; }
+
+.review-card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); }
+.review-stars { color: #f5a623; font-size: 20px; letter-spacing: 2px; margin-bottom: 8px; }
+.review-text { color: #333; line-height: 1.55; margin-bottom: 10px; }
+.review-author { color: #666; font-size: 13px; }
+
+/* Zones de texte des pages du compte (commentaire d'avis, motif de suppression) */
+.auth-card textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 15px;
+    resize: vertical;
+    background: #fff;
+}
+
+.auth-card textarea:focus { outline: 2px solid #c2185b; outline-offset: 1px; }
+.auth-card small { display: block; margin-top: 4px; color: #666; text-align: right; }

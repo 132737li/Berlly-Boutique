@@ -2,7 +2,7 @@ const { test, describe, before } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 
-const { User, Notice, mails, seedAdmin } = require('../support/setup');
+const { User, Notice, mails, seedAdmin, loginAdmin } = require('../support/setup');
 const { createApp } = require('../src/app');
 
 const app = createApp();
@@ -26,7 +26,7 @@ describe('Messages de l\'administrateur aux clients', () => {
   let admin, jocks, other;
 
   test('préparation', async () => {
-    admin = (await request(app).post('/api/auth/login').send({ username: 'patron', password: 'MotDePasseAdmin-2026' })).body.token;
+    admin = await loginAdmin(app, request);
     jocks = await clientWithOrder('jocks');
     other = await clientWithOrder('autreclient');
     assert.ok(jocks.orderId && other.orderId);

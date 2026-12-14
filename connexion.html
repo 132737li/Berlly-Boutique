@@ -59,7 +59,7 @@
                 <path class="lamp-shade" d="M30 110 C 30 50, 170 50, 170 110 C 170 125, 30 125, 30 110 Z" />
             </svg>
         </div>
-        <p class="lamp-hint">Allume la lampe</p>
+        <p class="lamp-hint">Tirez sur la cordelette 💡</p>
     </div>
 
     <div class="auth-container">
@@ -74,6 +74,8 @@
             <h2>Se connecter</h2>
 
             <form id="login-form">
+
+                <div id="login-step1">
 
                 <div class="form-group">
                     <label for="login-username">Nom d'utilisateur</label>
@@ -98,6 +100,24 @@
                     <a href="mot-de-passe-oublie.html">
                         Mot de passe oublié ?
                     </a>
+                </div>
+
+                </div>
+
+                <div id="login-step2" hidden>
+                    <p class="twofa-help">Double authentification : ouvrez votre application d'authentification et saisissez le code à 6 chiffres affiché pour Berlly Boutique.</p>
+
+                    <div class="form-group">
+                        <label for="login-code">Code de vérification</label>
+                        <input type="text" id="login-code" inputmode="numeric" maxlength="24" autocomplete="one-time-code"
+                            placeholder="123456" style="letter-spacing:4px;font-size:20px;text-align:center">
+                    </div>
+
+                    <p class="twofa-alt">
+                        <button type="button" id="login-code-backup" class="link-btn">Utiliser un code de secours</button>
+                        &nbsp;·&nbsp;
+                        <button type="button" id="login-code-back" class="link-btn">Retour</button>
+                    </p>
                 </div>
 
                 <button type="submit" class="auth-btn">

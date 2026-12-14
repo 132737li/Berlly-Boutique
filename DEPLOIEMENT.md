@@ -82,6 +82,22 @@ Copiez la valeur affichée (elle commence par `$2a$` ou `$2b$`) dans `ADMIN_PASS
 (ou met à jour son mot de passe si le hash a changé) et retire le rôle admin à tout autre compte.
 Connexion : page *Connexion* habituelle → bouton **Espace Admin** dans l'en-tête.
 
+## 5 ter. Double authentification, e-mails de commande, avis
+Variables Render à ajouter (en plus de celles du compte administrateur) :
+
+| Variable | Valeur |
+|---|---|
+| `TWOFA_ENC_KEY` | une clé aléatoire (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`). **À ne jamais changer ensuite.** |
+| `ORDER_NOTIFY_EMAIL` | l'adresse qui reçoit les nouvelles commandes (par défaut : `ADMIN_EMAIL`) |
+
+- **Première connexion de l'administrateur** : après le mot de passe, l'espace admin n'est accessible qu'une fois la double authentification activée
+  (application Google/Microsoft Authenticator ou Authy : scanner le QR code, saisir le code, noter les 8 codes de secours).
+- **Téléphone perdu** : utiliser un code de secours. Sans code de secours : mettre `ADMIN_RESET_2FA=true` dans Render, redéployer, se reconnecter
+  (la double authentification est à reconfigurer), puis **supprimer** la variable.
+- **Promouvoir un administrateur** : page *Utilisateurs* → « Promouvoir admin » (réservé au propriétaire). Il devra activer la double authentification.
+- **Avis** : quand une commande passe à « Livrée », le client reçoit une demande d'avis (bandeau + e-mail). Les avis se modèrent dans la page *Avis*.
+- **Nouvelle dépendance serveur** : `qrcode` (QR code de la double authentification). Lancer `npm install` dans `server` avant de publier.
+
 ## 6. Test final (dans cet ordre)
 1. Créer un compte, se déconnecter, se reconnecter.
 2. Modifier le profil + la photo.

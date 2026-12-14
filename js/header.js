@@ -112,21 +112,38 @@
 
         var text = document.createElement('p');
         var title = document.createElement('strong');
-        title.textContent = (n.kind === 'warning' ? 'Avertissement de Berlly Boutique : ' : 'Message de Berlly Boutique : ');
+        title.textContent = (n.kind === 'warning' ? 'Avertissement de Berlly Boutique : ' : n.kind === 'review' ? '⭐ Votre avis nous intéresse : ' : 'Message de Berlly Boutique : ');
         text.appendChild(title);
         // textContent : le message n'est jamais interprété comme du HTML
         text.appendChild(document.createTextNode(n.message + (n.orderId ? ' (commande ' + n.orderId + ')' : '')));
 
         var button = document.createElement('button');
         button.type = 'button';
-        button.textContent = 'J\'ai compris';
-        button.addEventListener('click', function () {
-          API.markNoticeRead(n.id).catch(function () { /* sera réaffiché à la prochaine visite */ });
-          row.remove();
-          if (!box.children.length) box.remove();
-        });
 
         row.appendChild(text);
+
+        if (n.kind === 'review' && /^CMD-[A-Za-z0-9-]+$/.test(n.orderId)) {
+          // Demande d'avis : bouton vers la page de notation ; « Plus tard » ne la marque pas comme lue
+          var rate = document.createElement('a');
+          rate.className = 'notice-link';
+          rate.href = 'avis.html?order=' + encodeURIComponent(n.orderId);
+          rate.textContent = 'Donner mon avis';
+          row.appendChild(rate);
+
+          button.textContent = 'Plus tard';
+          button.addEventListener('click', function () {
+            row.remove();
+            if (!box.children.length) box.remove();
+          });
+        } else {
+          button.textContent = 'J\'ai compris';
+          button.addEventListener('click', function () {
+            API.markNoticeRead(n.id).catch(function () { /* sera réaffiché à la prochaine visite */ });
+            row.remove();
+            if (!box.children.length) box.remove();
+          });
+        }
+
         row.appendChild(button);
         box.appendChild(row);
       });
