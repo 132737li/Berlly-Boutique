@@ -380,12 +380,21 @@ async function renderMyOrders() {
                         ${formatOrderPrice(order.total)}
                     </strong>
 
-                    <button
-                        type="button"
-                        onclick="showOrderDetails('${esc(order.id)}')"
-                    >
-                        Voir les détails
-                    </button>
+                    <span class="order-card-actions">
+
+                        ${order.status === 'Livrée' ? `
+                        <a class="review-link" href="avis.html?order=${encodeURIComponent(order.id)}">
+                            ⭐ Donner mon avis
+                        </a>` : ''}
+
+                        <button
+                            type="button"
+                            onclick="showOrderDetails('${esc(order.id)}')"
+                        >
+                            Voir les détails
+                        </button>
+
+                    </span>
 
                 </div>
 

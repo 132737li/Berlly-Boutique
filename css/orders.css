@@ -333,3 +333,29 @@ body.orders-page {
     .order-product img { width: 48px; height: 48px; }
     .order-product > span { grid-column: 2; }
 }
+
+
+/* Bouton « Donner mon avis » : affiché seulement quand la commande est livrée */
+.order-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.review-link {
+    display: inline-block;
+    padding: 10px 16px;
+    background: #fff8e1;
+    color: #7a4b00;
+    border: 2px solid #f5a623;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.review-link:hover {
+    background: #f5a623;
+    color: #fff;
+}
