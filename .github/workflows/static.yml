@@ -38,6 +38,10 @@ jobs:
           mkdir _site
           cp *.html *.ico *.png *.xml *.txt *.webmanifest sw.js _site/
           cp -r css js images gestion-9b8c2c56c6e4 _site/
+      - name: Versionner les fichiers (évite qu'un téléphone mélange ancienne et nouvelle version)
+        run: |
+          V=${GITHUB_SHA::8}
+          sed -i "s/__V__/$V/g" _site/*.html _site/gestion-*/*.html _site/sw.js
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -115,7 +115,7 @@ function showLoginStep(step) {
 
 function afterLogin(user, delay) {
   // E-mail pas encore vérifié : on propose directement la saisie du code
-  const next = user.emailVerified === false ? 'verification.html' : 'index.html';
+  const next = user && user.emailVerified === false ? 'verification.html' : 'index.html';
   setTimeout(() => { window.location.href = next; }, delay);
 }
 
@@ -151,6 +151,7 @@ async function handleLogin(event) {
   setMessage(msg, 'Connexion…', true);
   try {
     const result = await API.login(username, password);
+    if (!result) throw new Error('Réponse inattendue du serveur. Rechargez la page (ou videz le cache du site) et réessayez.');
 
     if (result.twoFactorRequired) {
       pendingChallenge = result.challenge;
