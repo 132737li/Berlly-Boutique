@@ -167,7 +167,7 @@ function renderTable() {
     if (rows.length === 0) {
         const tr = make("tr");
         const td = make("td", "", "Aucun produit.");
-        td.colSpan = 7;
+        td.colSpan = 8;
         tr.appendChild(td);
         body.appendChild(tr);
         return;
@@ -175,6 +175,11 @@ function renderTable() {
 
     rows.forEach((product) => {
         const tr = make("tr");
+
+        const rating = product.rating || { average: 0, count: 0 };
+        const ratingCell = make("td", "", rating.count
+            ? "★ " + String(rating.average).replace(".", ",") + " (" + rating.count + ")"
+            : "-");
 
         const imgCell = make("td");
         const img = make("img", "thumb");
@@ -206,12 +211,24 @@ function renderTable() {
             catch (err) { handleError(err); }
         });
 
-        actions.append(edit, toggle, del);
+        actions.append(edit, toggle);
+
+        if (rating.count) {
+            const reset = make("button", "action-button", "Notes à zéro");
+            reset.addEventListener("click", async () => {
+                if (!confirm("Remettre à zéro les étoiles de « " + product.name + " » ? (" + rating.count + " vote(s) seront effacés)")) return;
+                try { await API.admin.resetRatings(product.id); await loadProducts(); }
+                catch (err) { handleError(err); }
+            });
+            actions.appendChild(reset);
+        }
+
+        actions.appendChild(del);
 
         const statusCell = make("td"); statusCell.appendChild(status);
 
         tr.append(imgCell, name, make("td", "", CATEGORY_LABELS[product.category] || product.category),
-            make("td", "", money(product.price)), make("td", "", product.featured ? "Oui" : "-"), statusCell, actions);
+            make("td", "", money(product.price)), ratingCell, make("td", "", product.featured ? "Oui" : "-"), statusCell, actions);
         body.appendChild(tr);
     });
 }

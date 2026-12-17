@@ -50,6 +50,7 @@
 
     var headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
+    if (options.headers) Object.keys(options.headers).forEach(function (name) { headers[name] = options.headers[name]; });
 
     var response;
     try {
@@ -83,6 +84,17 @@
   }
 
   /* ---------- Clients ---------- */
+
+  // Identifiant anonyme de cet appareil, généré une fois (sert uniquement à ne compter qu'un vote par produit)
+  function deviceId() {
+    var id = read(localStorage, 'berlly_device');
+    if (!id || !/^[a-zA-Z0-9-]{16,64}$/.test(id)) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+      write(localStorage, 'berlly_device', id);
+    }
+    return id;
+  }
 
   var API = {
     url: API_URL,
@@ -241,6 +253,19 @@
       return data.products;
     },
 
+    // Fiche d'un produit (avec sa note moyenne)
+    product: async function (id) {
+      var data = await request('/products/' + encodeURIComponent(id), { keepSession: true });
+      return data.product;
+    },
+
+    // Voter pour un produit (1 à 5 étoiles) : ouvert à tous. Les visiteurs non connectés sont reconnus par un identifiant anonyme d'appareil.
+    rateProduct: function (id, rating) {
+      return request('/products/' + encodeURIComponent(id) + '/rate', {
+        method: 'POST', body: { rating: rating }, keepSession: true, headers: { 'X-Device-Id': deviceId() }
+      });
+    },
+
     // Adresse complète d'une image de produit : chemin du site (images/...) ou image envoyée depuis l'admin (/api/...)
     imageUrl: function (src) {
       if (typeof src !== 'string' || !src) return '';
@@ -302,6 +327,11 @@
       updateProduct: async function (id, fields) {
         var data = await request('/admin/products/' + encodeURIComponent(id), { method: 'PATCH', body: fields });
         return data.product;
+      },
+
+      // Remet à zéro les étoiles d'un produit (votes abusifs)
+      resetRatings: function (id) {
+        return request('/admin/products/' + encodeURIComponent(id) + '/ratings', { method: 'DELETE' });
       },
 
       deleteProduct: function (id) {

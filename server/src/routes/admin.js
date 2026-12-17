@@ -5,6 +5,7 @@ const User = require('../models/User');
 const Product = require('../models/Product');
 const ProductImage = require('../models/ProductImage');
 const Notice = require('../models/Notice');
+const ProductRating = require('../models/ProductRating');
 const DeletionRequest = require('../models/DeletionRequest');
 const Review = require('../models/Review');
 const twoFactor = require('../utils/twoFactor');
@@ -402,6 +403,20 @@ router.patch('/products/:id', requireAdmin, asyncHandler(async (req, res) => {
   res.json({ product: serializeProduct(product, { admin: true }) });
 }));
 
+// Notes abusives (votes en masse, etc.) : l'administrateur remet les étoiles d'un produit à zéro
+router.delete('/products/:id/ratings', requireAdmin, asyncHandler(async (req, res) => {
+  if (!SLUG_RE.test(req.params.id)) return res.status(400).json({ message: 'Produit invalide.' });
+
+  const product = await Product.findOne({ slug: req.params.id });
+  if (!product) return res.status(404).json({ message: 'Produit introuvable.' });
+
+  await ProductRating.deleteMany({ product: product.slug });
+  product.ratingSum = 0;
+  product.ratingCount = 0;
+  await product.save({ timestamps: false });
+  res.json({ product: serializeProduct(product, { admin: true }) });
+}));
+
 router.delete('/products/:id', requireAdmin, asyncHandler(async (req, res) => {
   if (!SLUG_RE.test(req.params.id)) return res.status(400).json({ message: 'Produit invalide.' });
 
@@ -409,6 +424,7 @@ router.delete('/products/:id', requireAdmin, asyncHandler(async (req, res) => {
   if (!result.deletedCount) return res.status(404).json({ message: 'Produit introuvable.' });
 
   await ProductImage.deleteOne({ slug: req.params.id });
+  await ProductRating.deleteMany({ product: req.params.id });
   res.json({ message: 'Produit supprimé.' });
 }));
 

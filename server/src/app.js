@@ -31,7 +31,7 @@ function createApp() {
         callback(null, false);
       },
       methods: ['GET', 'POST', 'PATCH', 'DELETE'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Device-Id'],
       maxAge: 86400,
     })
   );

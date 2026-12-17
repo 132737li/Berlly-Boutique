@@ -59,6 +59,21 @@ async function requireUser(req, res, next) {
   }
 }
 
+// Identifie le visiteur s'il est connecté, SANS jamais refuser les autres (vote de produit ouvert à tous)
+async function optionalUser(req, res, next) {
+  try {
+    const payload = readToken(req);
+    if (payload && !payload.typ && typeof payload.sub === 'string') {
+      const user = await User.findById(payload.sub);
+      if (user && (payload.tv || 0) === (user.tokenVersion || 0) && user.status !== 'suspended') {
+        req.user = user;
+        req.userId = String(user._id);
+      }
+    }
+  } catch (err) { /* jeton invalide : le visiteur est simplement anonyme */ }
+  next();
+}
+
 // Session normale OU jeton d'activation de la double authentification (administrateur qui doit la configurer)
 async function requireUserOrSetup(req, res, next) {
   try {
@@ -95,4 +110,4 @@ function requireAdmin(req, res, next) {
 
 const { isOwner } = require('../utils/owner');
 
-module.exports = { signToken, signSpecialToken, readSpecial, requireUser, requireUserOrSetup, requireAdmin, isOwner };
+module.exports = { signToken, signSpecialToken, readSpecial, optionalUser, requireUser, requireUserOrSetup, requireAdmin, isOwner };

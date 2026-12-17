@@ -43,6 +43,7 @@
     card.appendChild(img);
     card.appendChild(make(headingTag, '', product.name));
     card.appendChild(make('p', 'price', 'Prix: ' + money(product.price)));
+    if (window.Rating) card.appendChild(Rating.build(product)); // étoiles : note moyenne + vote
     card.appendChild(button);
     return card;
   }

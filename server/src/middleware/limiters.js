@@ -48,4 +48,13 @@ const humanLimiter = rateLimit({
   message: tooMany,
 });
 
-module.exports = { authLimiter, adminLimiter, orderLimiter, verifyLimiter, humanLimiter };
+// Votes de produits : large pour quelqu'un qui note plusieurs produits, étroit pour un script
+const ratingLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: Math.max(config.rateLimitMax * 2, 40),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: tooMany,
+});
+
+module.exports = { authLimiter, adminLimiter, orderLimiter, verifyLimiter, humanLimiter, ratingLimiter };

@@ -65,6 +65,11 @@ function fakeModel({ unique = [], defaults = {} } = {}) {
       };
       return promise;
     },
+    async deleteMany(filter) {
+      const before = store.length;
+      for (let i = store.length - 1; i >= 0; i--) if (matches(store[i], filter)) store.splice(i, 1);
+      return { deletedCount: before - store.length };
+    },
     async countDocuments() {
       return store.length;
     },
@@ -84,11 +89,12 @@ function stub(file, exports) {
 const User = fakeModel({ unique: ['email', 'username'], defaults: { name: '', phone: '', photo: '', resetTokenHash: '', role: 'user', status: 'active', verifyAttempts: 0, warningsCount: 0, tokenVersion: 0 } });
 const Notice = fakeModel({ defaults: { kind: 'info', orderNumber: '' } });
 const DeletionRequest = fakeModel({ defaults: { status: 'pending', decisionNote: '' } });
+const ProductRating = fakeModel({ defaults: { ipHash: '' } });
 const Review = fakeModel({ unique: ['orderNumber'], defaults: { status: 'published', comment: '' } });
 const Order = fakeModel({ unique: ['orderNumber'], defaults: { status: 'En attente', payment: '', transactionRef: '' } });
 Order.STATUSES = ['En attente', 'Confirmée', 'Expédiée', 'Livrée', 'Annulée'];
 
-const Product = fakeModel({ unique: ['slug'], defaults: { featured: false, active: true, image: '', hasImage: false } });
+const Product = fakeModel({ unique: ['slug'], defaults: { featured: false, active: true, image: '', hasImage: false, ratingSum: 0, ratingCount: 0 } });
 Product.CATEGORIES = ['visage', 'cheveux', 'corps', 'parfums', 'maquillage', 'autres'];
 const ProductImage = fakeModel({ unique: ['slug'] });
 // Les produits de départ sont déjà en « base » (create s'exécute de façon synchrone dans ce faux modèle)
@@ -100,6 +106,7 @@ stub('models/Order.js', Order);
 stub('models/Notice.js', Notice);
 stub('models/DeletionRequest.js', DeletionRequest);
 stub('models/Review.js', Review);
+stub('models/ProductRating.js', ProductRating);
 stub('models/Product.js', Product);
 stub('models/ProductImage.js', ProductImage);
 stub('utils/mailer.js', { sendMail: async (mail) => { mails.push(mail); } });
@@ -129,4 +136,4 @@ async function loginAdmin(app, request, { username = 'patron', password = 'MotDe
   return second.body.token;
 }
 
-module.exports = { User, Order, Notice, Product, ProductImage, DeletionRequest, Review, mails, seedAdmin, loginAdmin, ADMIN_TOTP_SECRET };
+module.exports = { User, Order, Notice, Product, ProductImage, ProductRating, DeletionRequest, Review, mails, seedAdmin, loginAdmin, ADMIN_TOTP_SECRET };

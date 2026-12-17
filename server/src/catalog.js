@@ -20,12 +20,14 @@ function imageOf(p) {
 // Ce qui sort de l'API (jamais d'_id Mongo)
 function serializeProduct(p, { admin = false } = {}) {
   const version = new Date(p.updatedAt || p.createdAt || 0).getTime();
+  const count = p.ratingCount || 0;
   const out = {
     id: p.slug,
     name: p.name,
     price: p.price,
     category: p.category,
     featured: !!p.featured,
+    rating: { average: count ? Math.round(((p.ratingSum || 0) / count) * 10) / 10 : 0, count },
     image: p.hasImage ? `${imageOf(p)}?v=${version}` : imageOf(p),
   };
   if (admin) out.active = p.active !== false;

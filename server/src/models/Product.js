@@ -15,6 +15,9 @@ const productSchema = new mongoose.Schema(
     active: { type: Boolean, default: true, index: true },
     image: { type: String, default: '', maxlength: 300 }, // chemin d'une image du site (produits de départ)
     hasImage: { type: Boolean, default: false },           // true = image envoyée depuis l'admin (voir ProductImage)
+    // Cumul des notes (calculé à chaque vote : pas besoin de tout relire pour afficher la moyenne)
+    ratingSum: { type: Number, default: 0 },
+    ratingCount: { type: Number, default: 0 },
     position: { type: Number, default: () => Date.now(), index: true },
   },
   { timestamps: true }

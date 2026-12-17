@@ -368,3 +368,53 @@ body.consent-open .whatsapp-cta { display: none; }
 
 .auth-card textarea:focus { outline: 2px solid #c2185b; outline-offset: 1px; }
 .auth-card small { display: block; margin-top: 4px; color: #666; text-align: right; }
+
+
+/* ===== Étoiles des produits ===== */
+.product-rating { margin: 8px 0 12px; text-align: left; }
+
+.product-rating .rating-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 14px; color: #444; }
+
+.product-rating .stars-static {
+    --p: 0%;
+    font-size: 20px;
+    letter-spacing: 2px;
+    line-height: 1;
+    background: linear-gradient(90deg, #f5a623 var(--p), #d2d2d2 var(--p));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+
+.product-rating .rating-vote { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 2px; }
+.product-rating .rating-vote-label { font-size: 13px; color: #555; }
+.product-rating .rating-status { font-size: 13px; color: #1e7e34; }
+
+.product-rating .rating-stars { display: inline-flex; flex-direction: row-reverse; }
+
+.product-rating .rate-star {
+    min-width: 34px;
+    min-height: 34px;
+    width: auto;
+    height: auto;
+    padding: 2px 3px;
+    margin: 0;
+    background: none !important;
+    border: 0;
+    box-shadow: none;
+    font-size: 28px;
+    line-height: 1;
+    color: #c4c4c4;
+    cursor: pointer;
+    transform: none;
+}
+
+.product-rating .rate-star.on { color: #f5a623; }
+.product-rating .rating-stars:hover .rate-star { color: #c4c4c4; }
+.product-rating .rating-stars .rate-star:hover,
+.product-rating .rating-stars .rate-star:hover ~ .rate-star { color: #f5a623; }
+.product-rating .rate-star:focus-visible { outline: 3px solid #1565c0; border-radius: 6px; }
+
+/* Dans une carte produit : mêmes marges que le titre et le prix */
+.product-card .product-rating { padding: 0 20px; }
