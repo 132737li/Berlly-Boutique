@@ -249,6 +249,7 @@
       var query = [];
       if (params && params.category && params.category !== 'all') query.push('category=' + encodeURIComponent(params.category));
       if (params && params.featured) query.push('featured=1');
+      if (params && params.promo) query.push('promo=1');
       var data = await request('/products' + (query.length ? '?' + query.join('&') : ''), { keepSession: true });
       return data.products;
     },

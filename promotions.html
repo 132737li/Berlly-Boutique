@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Promotions | Berlly Boutique</title>
+    <meta name="description" content="Les promotions du moment chez Berlly Boutique : produits de beauté à prix réduit au Burundi.">
+    <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/promotions.html">
+    <meta name="theme-color" content="#c2185b">
+
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Berlly">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Berlly Boutique">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="Promotions | Berlly Boutique">
+    <meta property="og:description" content="Les promotions du moment chez Berlly Boutique : produits de beauté à prix réduit au Burundi.">
+    <meta property="og:url" content="https://132737li.github.io/Berlly-Boutique/promotions.html">
+    <meta property="og:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Logo Berlly Boutique, boutique de produits de beauté">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Promotions | Berlly Boutique">
+    <meta name="twitter:description" content="Les promotions du moment chez Berlly Boutique : produits de beauté à prix réduit au Burundi.">
+    <meta name="twitter:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
+
+    <link rel="stylesheet" href="css/style.css?v=__V__">
+    <link rel="stylesheet" href="css/icons.css?v=__V__">
+
+    <link rel="stylesheet" href="css/site.css?v=__V__">
+    <link rel="stylesheet" href="css/marketplace.css?v=__V__">
+</head>
+
+<body>
+
+    <!-- Barre du haut -->
+    <div class="topbar">
+        <div class="topbar-inner">
+            <div class="topbar-info">
+                <a href="mailto:berllyboutique@gmail.com"><i class="fa-solid fa-envelope"></i>berllyboutique@gmail.com</a>
+                <span><i class="fa-solid fa-store"></i>Burundi</span>
+            </div>
+            <div class="topbar-links">
+                <a href="apropos.html">Notre histoire</a>
+                <a href="contact.html">Contact</a>
+                <a href="securite.html">Sécurité</a>
+            </div>
+        </div>
+    </div>
+
+    <header class="site-header">
+        <div class="logo">
+            <img src="images/logo/logo1.webp" alt="Logo de Berlly Boutique" width="100" fetchpriority="high">
+            <a href="index.html" title="Retour à l'accueil de Berlly Boutique">Berlly Boutique</a>
+        </div>
+
+        <form class="header-search" action="produits.html" method="get" role="search">
+            <input type="search" name="q" placeholder="Rechercher un produit…" aria-label="Rechercher un produit">
+            <button type="submit" aria-label="Rechercher"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+
+        <nav aria-label="Navigation principale">
+            <ul>
+                <li><a href="index.html"><i class="fa-solid fa-house"></i> Accueil</a></li>
+                <li><a href="produits.html"><i class="fa-solid fa-box"></i> Nos produits</a></li>
+                <li><a href="apropos.html"><i class="fa-solid fa-info-circle"></i> Notre histoire</a></li>
+                <li><a href="contact.html"><i class="fa-solid fa-envelope"></i> Nous contacter</a></li>
+
+                <!-- Liens visiteurs (masqués par header.js quand on est connecté) -->
+                <li id="guest-links" class="guest-links">
+                    <a href="inscription.html"><i class="fa-solid fa-circle-user"></i> Créer un compte</a>
+                    <a href="connexion.html"><i class="fa-solid fa-right-to-bracket"></i> Se connecter</a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="header-actions">
+            <a href="panier.html" class="cart-icon-wrap header-cart" title="Voir mon panier">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="cart-label">Panier</span>
+                <span class="cart-count">0</span>
+            </a>
+
+            <!-- Menu utilisateur (affiché si connecté) -->
+            <div class="header-auth" id="header-auth">
+                <div id="user-menu" class="user-menu" hidden>
+                    <button id="user-btn" class="user-btn" aria-haspopup="true" aria-expanded="false">
+                        <i class="fa-solid fa-circle-user"></i>
+                        <span id="user-label">Profil</span> ▾
+                    </button>
+
+                    <ul id="user-dropdown" class="user-dropdown" hidden>
+                        <li><a href="profil.html" id="menu-profile"><i class="fa-solid fa-id-card"></i> Mon profil</a></li>
+                        <li><a href="mes-commandes.html" id="menu-orders"><i class="fa-solid fa-bag-shopping"></i> Mes commandes</a></li>
+                        <li><button id="menu-logout" class="menu-logout"><i class="fa-solid fa-right-from-bracket"></i> Se déconnecter</button></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Catégories en pastilles -->
+    <div class="cat-bar">
+        <div class="cat-scroll">
+            <a class="cat-chip" href="produits.html">🛍️ Tous les produits</a>
+            <a class="cat-chip" href="visage.html">✨ Visage</a>
+            <a class="cat-chip" href="cheveux.html">💇 Cheveux</a>
+            <a class="cat-chip" href="corps.html">🧴 Corps</a>
+            <a class="cat-chip" href="parfums.html">🌸 Parfums</a>
+            <a class="cat-chip" href="maquillage.html">💄 Maquillage</a>
+        </div>
+    </div>
+
+
+    <main>
+
+        <section class="products-page promo-page">
+
+            <h1>Promotions</h1>
+            <p class="promo-intro">Profitez de nos réductions du moment.</p>
+
+            <div class="products-container" data-products="promo">
+                <p class="promo-empty">Chargement des promotions…</p>
+            </div>
+
+        </section>
+
+    </main>
+
+
+<footer class="site-footer">
+
+        <div class="footer-grid">
+
+            <div>
+                <h3>Berlly Boutique</h3>
+                <p>Votre boutique de produits de beauté au Burundi : visage, cheveux, corps, parfums et maquillage.</p>
+                <div class="social-icons">
+                    <a href="https://www.instagram.com/leoncorazon_26" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.facebook.com/share/1dq3qwsY2j/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="https://t.me/EasterBella" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="https://www.youtube.com/@youtube_agent1" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+
+            <div>
+                <h3>Boutique</h3>
+                <ul class="footer-links">
+                    <li><a href="produits.html">Tous les produits</a></li>
+                    <li><a href="visage.html">Visage</a></li>
+                    <li><a href="cheveux.html">Cheveux</a></li>
+                    <li><a href="corps.html">Corps</a></li>
+                    <li><a href="parfums.html">Parfums</a></li>
+                    <li><a href="maquillage.html">Maquillage</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3>Support &amp; légal</h3>
+                <div class="legal-links">
+                    <a href="apropos.html">Notre histoire</a>
+                    <a href="contact.html">Nous contacter</a>
+                    <a href="confidentialite.html">Politique de confidentialité</a>
+                    <a href="conditions.html">Conditions générales</a>
+                    <button type="button" data-open-cookies>Gérer les cookies</button>
+                </div>
+            </div>
+
+            <div>
+                <h3>Restons connectés</h3>
+                <p><i class="fa-solid fa-phone"></i> +257 67 52 97 51</p>
+                <p><i class="fa-solid fa-envelope"></i> berllyboutique@gmail.com</p>
+                <h3 style="margin-top:18px">Paiements acceptés</h3>
+                <div class="pay-badges">
+                    <span>Lumicash</span>
+                    <span>Ecocash</span>
+                    <span>PayPal</span>
+                    <span>À la livraison</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            <p>&copy; 2026 Berlly Boutique. Tous droits réservés.</p>
+        </div>
+
+    </footer>
+
+    <script src="js/api.js?v=__V__"></script>
+    <script src="js/header.js?v=__V__"></script>
+    <script src="js/cart.js?v=__V__"></script>
+    <script src="js/rating.js?v=__V__"></script>
+    <script src="js/products.js?v=__V__"></script>
+
+    <script src="js/site.js?v=__V__" defer></script>
+    <script src="js/consent.js?v=__V__" defer></script>
+    <script>
+        window.addEventListener('load', function () {
+            var q = new URLSearchParams(location.search).get('q');
+            var input = document.querySelector('.search-box input');
+            var grid = document.querySelector('[data-products]');
+            if (!q || !input || !grid) return;
+            input.value = q;
+            filterProducts(q);
+            new MutationObserver(function () { filterProducts(q); })
+                .observe(grid, { childList: true });
+        });
+    </script>
+</body>
+
+</html>

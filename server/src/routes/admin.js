@@ -323,6 +323,12 @@ function readProductFields(body, { partial }) {
     }
     values.category = body.category;
   }
+  if (body.discount !== undefined) {
+    if (!Number.isInteger(body.discount) || body.discount < 0 || body.discount > 90) {
+      return { error: 'Réduction invalide (nombre entier de 0 à 90 %).' };
+    }
+    values.discountPercent = body.discount;
+  }
   for (const flag of ['featured', 'active']) {
     if (body[flag] !== undefined) {
       if (typeof body[flag] !== 'boolean') return { error: 'Valeur invalide.' };

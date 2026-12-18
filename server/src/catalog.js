@@ -5,6 +5,18 @@ const { SEED_PRODUCTS } = require('./seed-products');
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,59}$/;
 
+// Promotion : pourcentage de réduction fixé par l'admin (0 = aucune)
+function discountOf(p) {
+  const d = Number(p.discountPercent) || 0;
+  return d > 0 && d <= 90 ? Math.round(d) : 0;
+}
+
+// Prix réellement payé (arrondi au FBu) : c'est CE prix que le serveur facture
+function salePrice(p) {
+  const d = discountOf(p);
+  return d ? Math.max(1, Math.round((p.price * (100 - d)) / 100)) : p.price;
+}
+
 // Retourne le produit en vente correspondant à l'identifiant, ou null
 async function getProduct(id) {
   if (typeof id !== 'string' || !SLUG_RE.test(id)) return null;
@@ -30,7 +42,15 @@ function serializeProduct(p, { admin = false } = {}) {
     rating: { average: count ? Math.round(((p.ratingSum || 0) / count) * 10) / 10 : 0, count },
     image: p.hasImage ? `${imageOf(p)}?v=${version}` : imageOf(p),
   };
-  if (admin) out.active = p.active !== false;
+  const discount = discountOf(p);
+  out.discount = discount;
+  if (admin) {
+    out.active = p.active !== false;
+    out.salePrice = salePrice(p); // en admin, « price » reste le prix normal (celui qu'on modifie)
+  } else if (discount) {
+    out.oldPrice = p.price;
+    out.price = salePrice(p);
+  }
   return out;
 }
 
@@ -52,4 +72,4 @@ function slugify(text) {
   return base.length >= 2 ? base : 'produit';
 }
 
-module.exports = { getProduct, imageOf, serializeProduct, seedIfEmpty, slugify, SLUG_RE };
+module.exports = { getProduct, imageOf, serializeProduct, seedIfEmpty, slugify, SLUG_RE, discountOf, salePrice };

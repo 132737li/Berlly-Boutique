@@ -12,6 +12,7 @@ const productSchema = new mongoose.Schema(
     price: { type: Number, required: true, min: 1, max: 100000000 },
     category: { type: String, required: true, enum: CATEGORIES, index: true },
     featured: { type: Boolean, default: false },
+    discountPercent: { type: Number, default: 0, min: 0, max: 90 }, // promotion en % (0 = aucune)
     active: { type: Boolean, default: true, index: true },
     image: { type: String, default: '', maxlength: 300 }, // chemin d'une image du site (produits de départ)
     hasImage: { type: Boolean, default: false },           // true = image envoyée depuis l'admin (voir ProductImage)

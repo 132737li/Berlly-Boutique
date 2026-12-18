@@ -103,6 +103,7 @@ function startEdit(product) {
     editingId = product.id; newImage = null; removeImage = false;
     $("p-name").value = product.name;
     $("p-price").value = product.price;
+    $("p-discount").value = product.discount || "";
     $("p-category").value = product.category;
     $("p-featured").checked = product.featured;
     $("p-active").checked = product.active;
@@ -126,6 +127,11 @@ async function submitForm(event) {
         featured: $("p-featured").checked,
         active: $("p-active").checked
     };
+
+    const discountRaw = $("p-discount").value.trim();
+    const discount = discountRaw === "" ? 0 : Number(discountRaw);
+    if (!Number.isInteger(discount) || discount < 0 || discount > 90) return showMessage("La réduction doit être un nombre entier entre 0 et 90 %.", false);
+    body.discount = discount;
 
     if (body.name.length < 2) return showMessage("Saisissez le nom du produit.", false);
     if (!Number.isInteger(price) || price < 1) return showMessage("Le prix doit être un nombre entier supérieur à 0.", false);
@@ -156,6 +162,46 @@ async function submitForm(event) {
 
 
 /* ---------- Liste ---------- */
+
+// Prix : en promotion, on montre le prix remisé, l'ancien prix barré et le pourcentage
+function priceCell(product) {
+    const td = make("td");
+    if (product.discount > 0) {
+        const now = make("strong", "", money(product.salePrice));
+        const old = make("span", "", money(product.price));
+        old.style.cssText = "text-decoration:line-through;opacity:.6;margin-left:6px;font-size:.9em";
+        const badge = make("span", "", "-" + product.discount + " %");
+        badge.style.cssText = "display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#c2185b;color:#fff;font-size:12px;font-weight:700";
+        td.append(now, old, badge);
+    } else {
+        td.textContent = money(product.price);
+    }
+    return td;
+}
+
+// Promotion rapide : même réduction pour tous les produits affichés (selon le filtre de catégorie)
+async function bulkDiscount(percent) {
+    const msg = $("bulk-message");
+    const filter = $("category-filter").value;
+    const targets = allProducts.filter((p) => (filter === "all" || p.category === filter) && (p.discount || 0) !== percent);
+
+    if (targets.length === 0) { msg.textContent = "Rien à changer."; msg.className = "form-message"; return; }
+    const question = percent
+        ? "Appliquer " + percent + " % de réduction à " + targets.length + " produit(s) ?"
+        : "Retirer la promotion de " + targets.length + " produit(s) ?";
+    if (!confirm(question)) return;
+
+    msg.textContent = "Enregistrement..."; msg.className = "form-message ok";
+    try {
+        for (const product of targets) await API.admin.updateProduct(product.id, { discount: percent });
+        msg.textContent = percent ? "Promotion appliquée : le site est déjà à jour." : "Promotions retirées.";
+        msg.className = "form-message ok";
+        await loadProducts();
+    } catch (err) {
+        if (err.status === 401 || err.status === 403 || err.code === "TWOFA_REQUIRED") return handleError(err);
+        msg.textContent = err.message; msg.className = "form-message error";
+    }
+}
 
 function renderTable() {
     const filter = $("category-filter").value;
@@ -228,7 +274,7 @@ function renderTable() {
         const statusCell = make("td"); statusCell.appendChild(status);
 
         tr.append(imgCell, name, make("td", "", CATEGORY_LABELS[product.category] || product.category),
-            make("td", "", money(product.price)), ratingCell, make("td", "", product.featured ? "Oui" : "-"), statusCell, actions);
+            priceCell(product), ratingCell, make("td", "", product.featured ? "Oui" : "-"), statusCell, actions);
         body.appendChild(tr);
     });
 }
@@ -250,6 +296,17 @@ document.addEventListener("DOMContentLoaded", () => {
     $("product-form").addEventListener("submit", submitForm);
     $("p-cancel").addEventListener("click", () => { resetForm(); showMessage(""); });
     $("category-filter").addEventListener("change", renderTable);
+
+    $("bulk-apply").addEventListener("click", () => {
+        const percent = Number($("bulk-percent").value);
+        if (!Number.isInteger(percent) || percent < 1 || percent > 90) {
+            $("bulk-message").textContent = "Saisissez une réduction entière entre 1 et 90 %.";
+            $("bulk-message").className = "form-message error";
+            return;
+        }
+        bulkDiscount(percent);
+    });
+    $("bulk-clear").addEventListener("click", () => bulkDiscount(0));
 
     $("p-image").addEventListener("change", async (e) => {
         const file = e.target.files[0];

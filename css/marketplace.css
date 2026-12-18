@@ -212,3 +212,20 @@ main .promotion { margin: 10px 7% 0; border-radius: 18px; padding: 44px 6%; }
 .site-footer .copyright p { margin: 0; }
 @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; padding-top: 32px; } }
+
+/* ===== Promotions ===== */
+.product-card { position: relative; }
+.promo-badge {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    background: #c2185b; color: #fff; font-weight: 800; font-size: 14px;
+    padding: 6px 11px; border-radius: 999px; box-shadow: 0 4px 10px rgba(194, 24, 91, .35);
+}
+.price-now { color: #c2185b; font-weight: 800; }
+.price-old { color: #8a8286; font-weight: 400; font-size: .8em; text-decoration: line-through; margin-left: 8px; }
+.promo-intro { text-align: center; color: #6b6266; margin: -18px 0 28px; }
+.promo-empty {
+    grid-column: 1 / -1; text-align: center; padding: 44px 18px;
+    background: #fff; border: 1px dashed #e6c3d1; border-radius: 16px;
+}
+.promo-empty strong { display: block; font-size: 20px; margin-bottom: 8px; color: #c2185b; }
+.promo-empty p { margin: 0 0 18px; color: #444; }

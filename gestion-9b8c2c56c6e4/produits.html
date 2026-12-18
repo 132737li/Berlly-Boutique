@@ -92,6 +92,12 @@
                     </div>
 
                     <div class="field">
+                        <label for="p-discount">Promotion : réduction (%)</label>
+                        <input type="number" id="p-discount" min="0" max="90" step="1" placeholder="0 = pas de promotion (ex : 20)">
+                        <small>Le client voit l'ancien prix barré et le nouveau prix. Mettez 0 ou videz le champ pour arrêter la promotion.</small>
+                    </div>
+
+                    <div class="field">
                         <label for="p-category">Catégorie</label>
                         <select id="p-category" required>
                             <option value="visage">Visage</option>
@@ -147,6 +153,14 @@
                         <option value="maquillage">Maquillage</option>
                         <option value="autres">Autres</option>
                     </select>
+                </div>
+
+                <div class="bulk-promo" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;padding:14px;border:1px dashed #c2185b;border-radius:10px">
+                    <strong>Promotion rapide</strong>
+                    <input type="number" id="bulk-percent" min="1" max="90" step="1" placeholder="ex : 20" style="width:90px"> %
+                    <button type="button" id="bulk-apply" class="primary-button">Appliquer aux produits affichés</button>
+                    <button type="button" id="bulk-clear" class="secondary-button">Retirer les promotions affichées</button>
+                    <span id="bulk-message" class="form-message" role="status"></span>
                 </div>
 
                 <div class="table-container">

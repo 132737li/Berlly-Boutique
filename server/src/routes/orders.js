@@ -4,7 +4,7 @@ const { sendMail } = require('../utils/mailer');
 const express = require('express');
 
 const Order = require('../models/Order');
-const { getProduct, imageOf } = require('../catalog');
+const { getProduct, imageOf, salePrice } = require('../catalog');
 const { requireUser } = require('../middleware/auth');
 const { orderLimiter } = require('../middleware/limiters');
 const { asyncHandler } = require('../middleware/errors');
@@ -46,7 +46,7 @@ async function normalizeCart(raw) {
 
   const items = [...lines].map(([id, quantity]) => {
     const p = products.get(id);
-    return { productId: p.slug, name: p.name, price: p.price, quantity, image: imageOf(p) };
+    return { productId: p.slug, name: p.name, price: salePrice(p), quantity, image: imageOf(p) };
   });
   return { items };
 }

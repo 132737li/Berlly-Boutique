@@ -5,7 +5,7 @@ const config = require('../config');
 const Product = require('../models/Product');
 const ProductImage = require('../models/ProductImage');
 const ProductRating = require('../models/ProductRating');
-const { serializeProduct, SLUG_RE } = require('../catalog');
+const { serializeProduct, SLUG_RE, discountOf } = require('../catalog');
 const { asyncHandler } = require('../middleware/errors');
 const { optionalUser } = require('../middleware/auth');
 const { ratingLimiter } = require('../middleware/limiters');
@@ -16,7 +16,7 @@ const IMAGE_RE = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/;
 
 // Liste publique : ?category=visage  et/ou  ?featured=1
 router.get('/', asyncHandler(async (req, res) => {
-  const { category, featured } = req.query;
+  const { category, featured, promo } = req.query;
   const filter = { active: true };
 
   if (category !== undefined && category !== 'all') {
@@ -29,7 +29,8 @@ router.get('/', asyncHandler(async (req, res) => {
 
   const products = await Product.find(filter).sort({ position: 1 });
   res.set('Cache-Control', 'public, max-age=0, must-revalidate'); // les étoiles changent à chaque vote : toujours revérifier (réponse 304 légère si rien n'a changé)
-  res.json({ products: products.map((p) => serializeProduct(p)) });
+  const list = promo === '1' ? products.filter((p) => discountOf(p) > 0) : products; // ?promo=1 : seulement les produits en promotion
+  res.json({ products: list.map((p) => serializeProduct(p)) });
 }));
 
 // Image d'un produit ajouté depuis l'admin
