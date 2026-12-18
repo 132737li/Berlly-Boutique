@@ -63,13 +63,6 @@
 
 body.consent-open .whatsapp-cta { display: none; }
 
-@media (max-width: 520px) {
-    .whatsapp-cta span { display: none; }
-    .whatsapp-cta { padding: 14px; }
-}
-
-
-
 /* ===== Zone de droite de l'en-tête : Espace Admin + Profil côte à côte ===== */
 .header-auth {
     display: flex;

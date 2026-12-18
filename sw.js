@@ -9,7 +9,7 @@
 const VERSION = 'berlly-__V__'; // remplacé par l'identifiant de la publication au déploiement (workflow GitHub)
 const SHELL = [
   'offline.html',
-  'css/style.css', 'css/site.css', 'css/icons.css', 'css/auth.css',
+  'css/style.css', 'css/site.css', 'css/icons.css', 'css/marketplace.css','css/auth-bar.css', 'css/auth.css',
   'js/api.js', 'js/header.js', 'js/cart.js', 'js/products.js', 'js/site.js', 'js/consent.js',
   'images/logo/logo1.webp', 'icon-192.png',
 ];

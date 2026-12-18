@@ -1,162 +1,106 @@
-// ===== Lampe de connexion - Berlly Boutique (lamp.js corrigé) =====
-// Nécessite gsap.min.js et Draggable.min.js chargés AVANT ce fichier.
+// ===== Lampe de connexion - Berlly Boutique =====
+// L'affichage du formulaire est géré par le CSS (body[data-on="true"]).
+// GSAP et Draggable ne servent qu'à animer la cordelette : sans eux, la lampe marche quand même.
 (function () {
-  // Vérifications initiales
-  const hasGsap = typeof gsap !== "undefined";
-  const hasDraggable = typeof Draggable !== "undefined";
+  "use strict";
 
-  const loginCard = document.querySelector(".auth-card");
-  const body = document.body;
-  const root = document.documentElement;
+  var body = document.body;
+  var root = document.documentElement;
+  var card = document.querySelector(".auth-card");
 
-  // Si GSAP ou Draggable manquent, on laisse le formulaire visible et on sort proprement
-  if (!hasGsap || !hasDraggable) {
-    console.error("GSAP ou Draggable non chargé : la lampe reste inactive.");
-    if (loginCard) {
-      loginCard.style.opacity = 1;
-      loginCard.style.visibility = "visible";
-    }
-    return;
-  }
+  var hasGsap = typeof gsap !== "undefined";
+  var hasDraggable = typeof Draggable !== "undefined";
 
-  gsap.registerPlugin(Draggable);
+  var cordBead = document.querySelector(".cord-bead");
+  var cordLine = document.querySelector(".cord-line");
+  var hitArea = document.querySelector(".cord-hit");
+  var shade = document.querySelector(".lamp-shade");
 
-  // Sélecteurs de la lampe (gardez des guards pour éviter les erreurs si éléments manquants)
-  const cordBead = document.querySelector(".cord-bead");
-  const cordLine = document.querySelector(".cord-line");
-  const hitArea = document.querySelector(".cord-hit");
-  const clickSoundSrc = "https://assets.codepen.io/605876/click.mp3";
+  var isOn = false;
 
-  // État
-  let isOn = false;
-
-  // Préparer le son (silencieux si non supporté)
-  let clickSound = null;
+  // Son du clic (silencieux si non supporté)
+  var clickSound = null;
   try {
-    clickSound = new Audio(clickSoundSrc);
+    clickSound = new Audio("https://assets.codepen.io/605876/click.mp3");
     clickSound.preload = "auto";
   } catch (e) {
     clickSound = null;
   }
 
-  // Masquer le formulaire au départ (animation GSAP)
-  if (loginCard) {
-    gsap.set(loginCard, { autoAlpha: 0, y: 20 });
+  function setLamp(on) {
+    isOn = on;
+    body.dataset.on = on ? "true" : "false";
+    root.style.setProperty("--on", on ? 1 : 0);
   }
 
-  // Toggle de la lampe : met à jour dataset, variable CSS et animation du formulaire
   function toggleLamp() {
-    isOn = !isOn;
+    setLamp(!isOn);
 
-    // jouer son si possible
     if (clickSound) {
       try {
         clickSound.currentTime = 0;
-        clickSound.play().catch(() => {});
-      } catch (e) {
-        // ignore
-      }
+        var p = clickSound.play();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) { /* ignore */ }
     }
 
-    // dataset pour styles CSS (body[data-on="true"])
-    try {
-      body.dataset.on = isOn ? "true" : "false";
-      root.style.setProperty("--on", isOn ? 1 : 0);
-    } catch (e) {
-      // ignore
-    }
-
-    // animation du formulaire
-    if (loginCard) {
-      gsap.to(loginCard, {
-        autoAlpha: isOn ? 1 : 0,
-        y: isOn ? 0 : 20,
-        duration: 0.5,
-        ease: "power2.out",
-      });
-
-      // focus sur le premier champ du formulaire quand on allume
-      if (isOn) {
-        const firstInput = loginCard.querySelector("input, button, textarea, select");
-        if (firstInput) {
-          setTimeout(() => firstInput.focus(), 350);
-        }
-      }
+    // Quand on allume : curseur dans le premier champ du formulaire
+    if (isOn && card) {
+      var first = card.querySelector("input, button, textarea, select");
+      if (first) setTimeout(function () { first.focus(); }, 550);
     }
   }
 
-  // Remet la corde en position initiale (animation élastique)
+  // Remet la corde en place (animation élastique si GSAP est là)
   function resetCord() {
-    if (cordBead) {
-      gsap.to(cordBead, { y: 0, duration: 0.6, ease: "elastic.out(1, 0.4)" });
-    }
-    if (cordLine) {
-      try {
-        gsap.to(cordLine, {
-          attr: { y2: 180 },
-          duration: 0.6,
-          ease: "elastic.out(1, 0.4)",
-        });
-      } catch (e) {
-        // fallback : rien
-      }
+    if (!hasGsap) return;
+    if (cordBead) gsap.to(cordBead, { y: 0, duration: 0.6, ease: "elastic.out(1, 0.4)" });
+    if (cordLine) gsap.to(cordLine, { attr: { y2: 180 }, duration: 0.6, ease: "elastic.out(1, 0.4)" });
+  }
+
+  function onKey(e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleLamp();
     }
   }
 
-  // Si la zone cliquable n'existe pas, on attache un toggle simple sur la carte
-  if (!hitArea) {
-    if (loginCard) {
-      loginCard.style.cursor = "pointer";
-      loginCard.addEventListener("click", (e) => {
-        const tag = e.target.tagName.toLowerCase();
-        if (["input", "button", "textarea", "select", "a"].includes(tag)) return;
-        toggleLamp();
-      });
-      loginCard.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          toggleLamp();
-        }
-      });
-    }
-    return;
-  }
-
-  // Créer le Draggable sur la zone hitArea
   try {
-    Draggable.create(hitArea, {
-      type: "y",
-      bounds: { minY: 0, maxY: 60 },
-      onDrag() {
-        if (cordBead) gsap.set(cordBead, { y: this.y });
-        if (cordLine) {
-          try {
-            gsap.set(cordLine, { attr: { y2: 180 + this.y } });
-          } catch (e) {
-            // ignore si cordLine n'est pas un SVG ou attr non supporté
-          }
-        }
-      },
-      onRelease() {
-        if (this.y > 30) toggleLamp();
-        gsap.set(hitArea, { y: 0 });
-        resetCord();
-      },
-      onClick() {
-        toggleLamp();
-      },
-    });
+    // Cliquer sur l'abat-jour allume aussi la lampe (pratique sur téléphone)
+    if (shade) shade.addEventListener("click", toggleLamp);
 
-    // Rendre la hitArea accessible au clavier (Enter/Space)
-    hitArea.setAttribute("tabindex", "0");
-    hitArea.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggleLamp();
+    if (hitArea) {
+      hitArea.setAttribute("tabindex", "0");
+      hitArea.setAttribute("role", "button");
+      hitArea.setAttribute("aria-label", "Allumer ou éteindre la lampe");
+      hitArea.addEventListener("keydown", onKey);
+
+      if (hasGsap && hasDraggable) {
+        gsap.registerPlugin(Draggable);
+        Draggable.create(hitArea, {
+          type: "y",
+          bounds: { minY: 0, maxY: 60 },
+          onDrag: function () {
+            if (cordBead) gsap.set(cordBead, { y: this.y });
+            if (cordLine) gsap.set(cordLine, { attr: { y2: 180 + this.y } });
+          },
+          onRelease: function () {
+            if (this.y > 30) toggleLamp();
+            gsap.set(hitArea, { y: 0 });
+            resetCord();
+          },
+          onClick: function () {
+            toggleLamp();
+          }
+        });
+      } else {
+        // Sans GSAP : un simple clic sur la cordelette suffit
+        hitArea.addEventListener("click", toggleLamp);
       }
-    });
+    }
   } catch (err) {
-    console.error("Erreur lors de la création du Draggable :", err);
-    hitArea.addEventListener("click", toggleLamp);
+    // Filet de sécurité : ne jamais laisser le visiteur bloqué sans formulaire
+    console.error("Lampe : erreur, formulaire affiché directement.", err);
+    setLamp(true);
   }
 })();

@@ -17,6 +17,7 @@
     return;
   }
 
+
   // 2. Bouton WhatsApp (absent des pages de connexion/inscription/profil pour ne pas les encombrer)
   document.addEventListener('DOMContentLoaded', function () {
     if (document.querySelector('.auth-container') || document.body.classList.contains('orders-page')) return;
@@ -28,10 +29,9 @@
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.setAttribute('aria-label', 'Commander ou poser une question sur WhatsApp');
-    link.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>Commander sur WhatsApp</span>';
+    link.innerHTML = '<span>Commander sur WhatsApp</span>';
     document.body.appendChild(link);
   });
-
   // 3. PWA : le service worker rend le site installable et utilisable (en partie) hors connexion
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || isLocal)) {
     window.addEventListener('load', function () {

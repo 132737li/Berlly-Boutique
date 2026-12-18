@@ -41,12 +41,24 @@ body.lamp-page::before {
     padding-top: 1.5rem;
 }
 
-.lamp-wrapper { width: 200px; }
+.lamp-wrapper {
+    width: 200px;
+}
 
-.lamp-svg { width: 100%; height: auto; overflow: visible; }
+.lamp-svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
 
-.lamp-shade { fill: var(--lamp-shade); }
-.lamp-base { fill: var(--lamp-base); }
+.lamp-shade {
+    fill: var(--lamp-shade);
+    cursor: pointer;
+}
+
+.lamp-base {
+    fill: var(--lamp-base);
+}
 
 .inner-glow {
     fill: var(--glow-color);
@@ -54,11 +66,22 @@ body.lamp-page::before {
     transition: opacity var(--transition);
 }
 
-.cord-line { stroke: var(--accent-color); stroke-width: 2; }
-.cord-bead { fill: var(--accent-color); }
+.cord-line {
+    stroke: var(--accent-color);
+    stroke-width: 2;
+}
 
-.cord-hit { cursor: grab; }
-.cord-hit:active { cursor: grabbing; }
+.cord-bead {
+    fill: var(--accent-color);
+}
+
+.cord-hit {
+    cursor: grab;
+}
+
+.cord-hit:active {
+    cursor: grabbing;
+}
 
 .lamp-hint {
     color: var(--lamp-matte);
@@ -68,6 +91,35 @@ body.lamp-page::before {
     transition: opacity var(--transition);
 }
 
-body[data-on="true"] .lamp-hint { opacity: 0; }
+body[data-on="true"] .lamp-hint {
+    opacity: 0;
+}
 
-body.lamp-page .auth-container { position: relative; z-index: 1; }
+body.lamp-page .auth-container {
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== Formulaire : caché tant que la lampe est éteinte =====
+   Géré uniquement par le CSS (dès le premier affichage, sans dépendre de GSAP) */
+body.lamp-page .auth-card {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s linear 0.5s;
+}
+
+body.lamp-page[data-on="true"] .auth-card {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    body.lamp-page .auth-card,
+    body.lamp-page[data-on="true"] .auth-card {
+        transition: none;
+    }
+}
