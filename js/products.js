@@ -1,9 +1,8 @@
 /* =====================================================
    Berlly Boutique - Affichage automatique des produits
    Chaque page marque sa grille avec data-products="visage" (ou "all", "featured", "promo").
-   Les cartes écrites dans le HTML restent affichées le temps que l'API réponde
-   (ou si elle est injoignable) ; dès qu'elle répond, elles sont remplacées
-   par les produits de la base, gérés depuis l'espace admin.
+   AUCUN prix n'est écrit dans les pages : tout vient du serveur (prix gérés depuis l'espace admin).
+   Pendant le chargement on affiche un message ; si le serveur est injoignable, un bouton « Réessayer ».
    Promotions : un produit en promotion arrive avec discount (en %) et oldPrice (ancien prix) ;
    son « price » est déjà le prix remisé.
    Nécessite js/api.js et js/cart.js chargés avant.
@@ -52,9 +51,20 @@
       price.textContent = 'Prix: ' + money(product.price);
     }
 
-    card.appendChild(img);
+    // Image et nom mènent à la fiche du produit (produit.html?id=...)
+    var href = 'produit.html?id=' + encodeURIComponent(product.id);
+    var imageLink = make('a', 'product-link');
+    imageLink.href = href;
+    imageLink.setAttribute('aria-label', 'Voir ' + product.name);
+    imageLink.appendChild(img);
+    var title = make(headingTag);
+    var titleLink = make('a', '', product.name);
+    titleLink.href = href;
+    title.appendChild(titleLink);
+
+    card.appendChild(imageLink);
     if (onSale) card.appendChild(make('span', 'promo-badge', '-' + product.discount + '%'));
-    card.appendChild(make(headingTag, '', product.name));
+    card.appendChild(title);
     card.appendChild(price);
     if (window.Rating) card.appendChild(Rating.build(product)); // étoiles : note moyenne + vote
     card.appendChild(button);
@@ -72,27 +82,47 @@
     return box;
   }
 
+  // Chargement en cours (le serveur gratuit peut mettre une minute à se réveiller)
+  function showLoading(grid, kind) {
+    grid.textContent = '';
+    var base = kind === 'promo' ? 'Chargement des promotions…' : 'Chargement des produits…';
+    var message = make('p', 'products-loading', base);
+    message.setAttribute('role', 'status');
+    grid.appendChild(message);
+    setTimeout(function () {
+      if (message.parentNode === grid) message.textContent = base + ' Le serveur se réveille, cela peut prendre jusqu\'à une minute.';
+    }, 6000);
+  }
+
+  function showError(grid, kind) {
+    grid.textContent = '';
+    var box = make('div', 'products-error');
+    box.appendChild(make('p', '', kind === 'promo'
+      ? 'Impossible de charger les promotions pour le moment.'
+      : 'Impossible de charger les produits pour le moment.'));
+    var retry = make('button', '', 'Réessayer');
+    retry.type = 'button';
+    retry.addEventListener('click', function () { fillGrid(grid); });
+    box.appendChild(retry);
+    grid.appendChild(box);
+  }
+
   async function fillGrid(grid) {
     var kind = grid.getAttribute('data-products');
     var params = kind === 'featured' ? { featured: true }
       : kind === 'promo' ? { promo: true }
       : kind === 'all' ? {}
       : { category: kind };
+    var headingTag = grid.getAttribute('data-heading') === 'h2' ? 'h2' : 'h3';
 
-    // Même niveau de titre que les cartes déjà présentes (h2 ou h3), pour garder le style de la page
-    var existing = grid.querySelector('.product-card h2, .product-card h3');
-    var headingTag = existing ? existing.tagName.toLowerCase() : 'h3';
+    showLoading(grid, kind);
 
     var products;
     try {
       products = await API.products(params);
     } catch (e) {
-      if (kind === 'promo') {
-        grid.textContent = '';
-        var fail = make('p', 'promo-empty', 'Impossible de charger les promotions pour le moment. Réessayez dans un instant.');
-        grid.appendChild(fail);
-      }
-      return; // API injoignable : on garde les cartes de secours du HTML
+      showError(grid, kind);
+      return;
     }
 
     grid.textContent = '';
@@ -102,7 +132,9 @@
         grid.appendChild(promoEmpty());
         return;
       }
-      var empty = make('p', 'products-empty', 'Aucun produit dans cette catégorie pour le moment. Revenez bientôt !');
+      var empty = make('p', 'products-empty', kind === 'featured'
+        ? 'Aucun produit mis en avant pour le moment. Découvrez tous nos produits !'
+        : 'Aucun produit dans cette catégorie pour le moment. Revenez bientôt !');
       empty.style.gridColumn = '1 / -1';
       empty.style.textAlign = 'center';
       empty.style.padding = '30px 0';

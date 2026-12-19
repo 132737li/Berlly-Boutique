@@ -66,5 +66,5 @@ réinitialisation à usage unique.
 ## Limites connues
 
 - Les **prix** sont dans `src/catalog.js` : le serveur les relit et calcule le total (le navigateur n'envoie que
-  identifiant + quantité). Pour modifier un prix : changer `catalog.js` ET la page HTML, puis `npm run check-catalog`.
+  identifiant + quantité). Pour modifier un prix : espace admin, page Produits (aucun prix n'est écrit dans les pages HTML).
 - Le serveur ne peut pas vérifier qu'un paiement Lumicash/Ecocash a réellement eu lieu (format et unicité du code seulement).

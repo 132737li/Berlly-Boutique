@@ -8,8 +8,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test",
-    "hash-password": "node scripts/hash-password.js",
-    "check-catalog": "node scripts/check-catalog.js"
+    "hash-password": "node scripts/hash-password.js"
   },
   "engines": {
     "node": ">=18"

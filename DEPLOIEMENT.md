@@ -16,7 +16,6 @@ npm install
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"   # -> JWT_SECRET
 npm run hash-password -- "TonNouveauMotDePasseAdmin"                       # -> ADMIN_PASSWORD_HASH
 npm test                                                                   # doit afficher : fail 0
-npm run check-catalog                                                      # prix des pages = prix du serveur
 ```
 
 ## 3. L'API (Render)

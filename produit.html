@@ -5,8 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Crème hydratante visage | Berlly Boutique</title>
-    <meta name="description" content="Crème hydratante pour le visage Berlly Boutique : description, prix en FBu et commande en ligne.">
+    <title>Produit | Berlly Boutique</title>
+    <meta name="description" content="Découvrez ce produit Berlly Boutique : prix en FBu et commande en ligne.">
     <link rel="canonical" href="https://132737li.github.io/Berlly-Boutique/produit.html">
     <meta name="theme-color" content="#c2185b">
 
@@ -22,16 +22,16 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Berlly Boutique">
     <meta property="og:locale" content="fr_FR">
-    <meta property="og:title" content="Crème hydratante visage | Berlly Boutique">
-    <meta property="og:description" content="Crème hydratante pour le visage Berlly Boutique : description, prix en FBu et commande en ligne.">
+    <meta property="og:title" content="Produit | Berlly Boutique">
+    <meta property="og:description" content="Découvrez ce produit Berlly Boutique : prix en FBu et commande en ligne.">
     <meta property="og:url" content="https://132737li.github.io/Berlly-Boutique/produit.html">
     <meta property="og:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Logo Berlly Boutique, boutique de produits de beauté">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Crème hydratante visage | Berlly Boutique">
-    <meta name="twitter:description" content="Crème hydratante pour le visage Berlly Boutique : description, prix en FBu et commande en ligne.">
+    <meta name="twitter:title" content="Produit | Berlly Boutique">
+    <meta name="twitter:description" content="Découvrez ce produit Berlly Boutique : prix en FBu et commande en ligne.">
     <meta name="twitter:image" content="https://132737li.github.io/Berlly-Boutique/images/og-image.jpg">
 
     <link rel="stylesheet" href="css/style.css?v=__V__">
@@ -124,57 +124,8 @@
 
     <main>
 
-        <section class="product-detail">
-
-            <div class="product-image">
-
-                <img src="images/produits/creme hydratantes.webp" alt="Crème hydratante" loading="lazy" decoding="async">
-
-            </div>
-
-
-            <div class="product-info">
-
-                <h1>Crème hydratante</h1>
-
-                <p class="price">
-                    25 000 FBu
-                </p>
-
-                <div data-rating-for="creme-hydratante"></div>
-
-                <p>
-                    Cette crème hydratante vous aide à maintenir
-                    une peau douce et hydratée.
-                </p>
-
-                <p>
-                    <strong>Disponibilité :</strong>
-                    En stock
-                </p>
-
-
-                <label for="product-qty">
-                    Quantité :
-                </label>
-
-                <div class="qty-selector">
-                    <button type="button" onclick="changeProductQty(-1)">−</button>
-                    <input type="number" id="product-qty" value="1" min="1" oninput="updateProductSubtotal()">
-                    <button type="button" onclick="changeProductQty(1)">+</button>
-                </div>
-
-                <p class="subtotal-line">
-                    Sous-total :
-                    <span id="product-subtotal" data-price="25000">25 000 FBu</span>
-                </p>
-
-                <button onclick="addProductToCart('creme-hydratante', 'Crème hydratante', 25000, 'images/produits/creme hydratantes.webp')">
-                    Ajouter au panier
-                </button>
-
-            </div>
-
+        <section class="product-detail" id="product-detail">
+            <p class="products-loading" role="status">Chargement du produit…</p>
         </section>
 
     </main>
@@ -243,6 +194,7 @@
     <script src="js/cart.js?v=__V__"></script>
     <script src="js/rating.js?v=__V__"></script>
 
+    <script src="js/produit.js?v=__V__"></script>
     <script src="js/site.js?v=__V__" defer></script>
     <script src="js/consent.js?v=__V__" defer></script>
 </body>
